@@ -24,6 +24,12 @@ namespace Administradores.BR.Interfaces.Services
         Task<Result<IEnumerable<Administrador>>> ListarAsync();
 
         /// <summary>
+        /// Obtiene los datos actuales de un administrador desde la base de datos.
+        /// </summary>
+        /// <param name="id">Identificador del administrador.</param>
+        Task<Result<Administrador>> ObtenerPorIdAsync(int id);
+
+        /// <summary>
         /// Crea un nuevo administrador después de validar sus datos y comprobar
         /// que su DNI y nombre de usuario no estén registrados ni reservados.
         /// </summary>

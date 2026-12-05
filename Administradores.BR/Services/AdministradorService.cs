@@ -5,9 +5,9 @@ using System.Threading.Tasks;
 using Administradores.BR.Interfaces.Repositories;
 using Administradores.BR.Interfaces.Services;
 using Administradores.BR.Interfaces.Validators;
+using Administradores.BR.Validadores.Reglas;
 using Administradores.Models.Administradores.DTOs;
 using Administradores.Models.Administradores.Models;
-using Administradores.Models.Exceptions;
 using Administradores.Models.Results;
 
 namespace Administradores.BR.Services
@@ -18,8 +18,31 @@ namespace Administradores.BR.Services
     /// </summary>
     public class AdministradorService : IAdministradorService
     {
+        /// <summary>
+        /// Encargado de comprobar los datos de los administradores.
+        /// </summary>
         private readonly IAdministradorValidator _validador;
+        /// <summary>
+        /// Repositorio encargado de acceder y gestionar los datos de los administradores.
+        /// </summary>
         private readonly IAdministradorRepository _adminRepository;
+
+        // Restricciones al dar de alta: ningún administrador nuevo puede usar los valores reservados.
+        private static readonly CadenaDeReglas<RestriccionAdministrador> _restriccionesAlta = new(
+            new UsuarioReservadoRegla("El nombre de usuario \"admin\" está reservado para el super administrador."),
+            new DniReservadoRegla("El DNI 00000000 está reservado para el super administrador."));
+
+        // Restricciones al editar: valores reservados para los comunes e inmutabilidad del superadmin.
+        private static readonly CadenaDeReglas<RestriccionAdministrador> _restriccionesEdicion = new(
+            new UsuarioReservadoRegla("El nombre de usuario admin está reservado."),
+            new DniReservadoRegla("El DNI 00000000 está reservado."),
+            new DniSuperAdminInmutableRegla(),
+            new UsuarioSuperAdminInmutableRegla());
+
+        // Cadenas de responsabilidad: cada regla corta el proceso en la primera que no se cumple.
+        private readonly CadenaDeReglasAsync<AltaAdministrador> _reglasAlta;
+        private readonly CadenaDeReglasAsync<EdicionAdministrador> _reglasEdicion;
+        private readonly CadenaDeReglasAsync<EliminacionAdministrador> _reglasEliminacion;
 
         /// <summary>
         /// Inicializa una nueva instancia de <see cref="AdministradorService"/>.
@@ -32,25 +55,51 @@ namespace Administradores.BR.Services
         /// </param>
         public AdministradorService(IAdministradorValidator validador, IAdministradorRepository administradorRepository)
         {
-            this._validador = validador;
-            this._adminRepository = administradorRepository;
-        }
-        /// <inheritdoc />
-        public async Task<Result<IEnumerable<Administrador>>> ListarAsync()
-        {
-            try
-            {
-                var administradores = await _adminRepository.ListarAsync();
+            _validador = validador;
+            _adminRepository = administradorRepository;
 
-                return Result<IEnumerable<Administrador>>.Ok(administradores);
-            }
-            catch (DataAccessException)
-            {
-                return Result<IEnumerable<Administrador>>.Fail(
-                    "No se pudieron obtener los administradores por un error de persistencia.",
-                    ErrorType.Unexpected);
-            }
+            _reglasAlta = new CadenaDeReglasAsync<AltaAdministrador>(
+                new ReglaSincronaAdaptada<AltaAdministrador, RestriccionAdministrador>(
+                    _restriccionesAlta,
+                    a => new RestriccionAdministrador(false, a.Dni, a.TipoDni, a.Usuario),
+                    ErrorType.Conflict),
+                new DniUnicoEnAltaRegla(administradorRepository),
+                new UsuarioUnicoEnAltaRegla(administradorRepository));
+
+            _reglasEdicion = new CadenaDeReglasAsync<EdicionAdministrador>(
+                new AdministradorExisteRegla<EdicionAdministrador>(administradorRepository, d => d.Id),
+                new RestriccionesSuperAdminRegla(administradorRepository, _restriccionesEdicion),
+                new DniUnicoEnEdicionRegla(administradorRepository),
+                new UsuarioUnicoEnEdicionRegla(administradorRepository));
+
+            _reglasEliminacion = new CadenaDeReglasAsync<EliminacionAdministrador>(
+                new AdministradorExisteRegla<EliminacionAdministrador>(administradorRepository, d => d.Id),
+                new NoEsSuperAdminRegla<EliminacionAdministrador>(administradorRepository, d => d.Id));
         }
+
+        /// <inheritdoc />
+        public Task<Result<IEnumerable<Administrador>>> ListarAsync()
+        {
+            return OperacionSegura.EjecutarAsync(
+                ObtenerListadoAsync,
+                "No se pudieron obtener los administradores por un error de persistencia.");
+        }
+
+        /// <inheritdoc />
+        public async Task<Result<Administrador>> ObtenerPorIdAsync(int id)
+        {
+            if (id <= 0)
+            {
+                return Result<Administrador>.Fail(
+                    "El ID del administrador no es válido.",
+                    ErrorType.Validation);
+            }
+
+            return await OperacionSegura.EjecutarAsync(
+                () => ConsultarPorIdAsync(id),
+                "No se pudo obtener el administrador por un error de persistencia.");
+        }
+
         /// <inheritdoc />
         public async Task<Result<bool>> CrearAsync(CrearAdminDto admin)
         {
@@ -63,57 +112,18 @@ namespace Administradores.BR.Services
                     ErrorType.Validation);
             }
 
-            var nombre = admin.Admin_Nom_Ape!.Trim();
-            var dni = admin.Admin_DNI!.Trim();
-            var tipoDni = admin.Admin_Tipo_DNI!.Trim();
-            var usuario = admin.Admin_Nom_Usuario!.Trim();
-            var contraseña = admin.Admin_Contra!;
+            var datos = new AltaAdministrador(
+                admin.Admin_Nom_Ape!.Trim(),
+                admin.Admin_DNI!.Trim(),
+                admin.Admin_Tipo_DNI!.Trim(),
+                admin.Admin_Nom_Usuario!.Trim(),
+                admin.Admin_Contra!.Trim());
 
-            // Reserva del admin
-            if (string.Equals(usuario, "admin",
-                StringComparison.OrdinalIgnoreCase))
-            {
-                return Result<bool>.Fail(
-                    "El nombre de usuario \"admin\" está reservado para el super administrador.", ErrorType.Conflict);
-            }
-
-            if (dni == "00000000" && string.Equals(tipoDni, "DNI", StringComparison.OrdinalIgnoreCase))
-            {
-                return Result<bool>.Fail("El DNI 00000000 está reservado para el super administrador.", ErrorType.Conflict);
-            }
-
-            try
-            {
-                if (await _adminRepository.ExisteDniAsync(dni, tipoDni))
-                {
-                    return Result<bool>.Fail("Ya existe un administrador con ese DNI y tipo de DNI.", ErrorType.Conflict);
-                }
-
-                //Validar nombre de usuario único
-                if (await _adminRepository.ExisteUsuarioAsync(usuario))
-                {
-                    return Result<bool>.Fail("El nombre de usuario ingresado ya existe.", ErrorType.Conflict);
-                }
-
-                var nuevoAdmin = new Administrador
-                {
-                    Admin_Nom_Ape = nombre,
-                    Admin_DNI = dni,
-                    Admin_Tipo_DNI = tipoDni,
-                    Admin_Nom_Usuario = usuario,
-                    Admin_Contra = contraseña
-                };
-
-                await _adminRepository.CrearAsync(nuevoAdmin);
-
-                return Result<bool>.Ok(true);
-            }
-            catch (DataAccessException)
-            {
-                return Result<bool>.Fail(
-                    "No se pudo crear el administrador por un error de base de datos.", ErrorType.Unexpected);
-            }
+            return await OperacionSegura.EjecutarAsync(
+                () => RegistrarAdministradorAsync(datos),
+                "No se pudo crear el administrador por un error de base de datos.");
         }
+
         /// <inheritdoc />
         public async Task<Result<bool>> EditarAsync(int id, EditarAdminDto admin)
         {
@@ -133,96 +143,20 @@ namespace Administradores.BR.Services
                     ErrorType.Validation);
             }
 
-            var nombre = admin.Admin_Nom_Ape!.Trim();
-            var dni = admin.Admin_DNI!.Trim();
-            var tipoDni = admin.Admin_Tipo_DNI!.Trim();
-            var usuario = admin.Admin_Nom_Usuario!.Trim();
-            var contraseña = admin.Admin_Contra!;
+            var datos = new EdicionAdministrador(
+                id,
+                admin.Admin_Nom_Ape!.Trim(),
+                admin.Admin_DNI!.Trim(),
+                admin.Admin_Tipo_DNI!.Trim(),
+                admin.Admin_Nom_Usuario!.Trim(),
+                admin.Admin_Contra!.Trim(),
+                admin.Row_Version);
 
-            try
-            {
-                if (!await _adminRepository.ExistePorIdAsync(id))
-                {
-                    return Result<bool>.Fail(
-                        "No existe un administrador con el ID indicado.",
-                        ErrorType.NotFound);
-                }
-
-                var esSuperAdmin = await _adminRepository.EsSuperAdminAsync(id);
-
-                if (!esSuperAdmin)
-                {
-                    if (string.Equals(
-                        usuario,
-                        "admin",
-                        StringComparison.OrdinalIgnoreCase))
-                    {
-                        return Result<bool>.Fail(
-                            "El nombre de usuario admin está reservado.",
-                            ErrorType.Conflict);
-                    }
-
-                    if (dni == "00000000" &&
-                        string.Equals(
-                            tipoDni,
-                            "DNI",
-                            StringComparison.OrdinalIgnoreCase))
-                    {
-                        return Result<bool>.Fail(
-                            "El DNI 00000000 está reservado.",
-                            ErrorType.Conflict);
-                    }
-                }
-                else
-                {
-                    if (dni != "00000000" || !string.Equals(tipoDni, "DNI", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return Result<bool>.Fail("No se puede modificar el DNI ni el tipo de DNI del super administrador.", ErrorType.Conflict);
-                    }
-
-                    if (!string.Equals(usuario, "admin", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return Result<bool>.Fail("No se puede modificar el nombre de usuario del super administrador.", ErrorType.Conflict);
-                    }
-                }
-
-                if (await _adminRepository.ExisteDniAsync(
-                    dni, tipoDni, id))
-                {
-                    return Result<bool>.Fail(
-                        "Ya existe otro administrador con ese DNI y tipo de DNI.",
-                        ErrorType.Conflict);
-                }
-
-                if (await _adminRepository.ExisteUsuarioAsync(
-                    usuario, id))
-                {
-                    return Result<bool>.Fail(
-                        "El nombre de usuario ya pertenece a otro administrador.",
-                        ErrorType.Conflict);
-                }
-
-                var administrador = new Administrador
-                {
-                    ID_Admin = id,
-                    Admin_Nom_Ape = nombre,
-                    Admin_DNI = dni,
-                    Admin_Tipo_DNI = tipoDni,
-                    Admin_Nom_Usuario = usuario,
-                    Admin_Contra = contraseña
-                };
-
-                await _adminRepository.EditarAsync(administrador);
-
-                return Result<bool>.Ok(true);
-            }
-            catch (DataAccessException)
-            {
-                return Result<bool>.Fail(
-                    "No se pudo modificar el administrador por un error de persistencia.",
-                    ErrorType.Unexpected);
-            }
+            return await OperacionSegura.EjecutarAsync(
+                () => ModificarAdministradorAsync(datos),
+                "No se pudo modificar el administrador por un error de persistencia.");
         }
+
         /// <inheritdoc />
         public async Task<Result<bool>> EliminarAsync(int id)
         {
@@ -233,33 +167,11 @@ namespace Administradores.BR.Services
                     ErrorType.Validation);
             }
 
-            try
-            {
-                if (!await _adminRepository.ExistePorIdAsync(id))
-                {
-                    return Result<bool>.Fail(
-                        "No existe un administrador con el ID indicado.",
-                        ErrorType.NotFound);
-                }
-
-                if (await _adminRepository.EsSuperAdminAsync(id))
-                {
-                    return Result<bool>.Fail(
-                        "El superadministrador no puede ser eliminado.",
-                        ErrorType.Conflict);
-                }
-
-                await _adminRepository.EliminarAsync(id);
-
-                return Result<bool>.Ok(true);
-            }
-            catch (DataAccessException)
-            {
-                return Result<bool>.Fail(
-                    "No se pudo eliminar el administrador por un error de persistencia.",
-                    ErrorType.Unexpected);
-            }
+            return await OperacionSegura.EjecutarAsync(
+                () => BorrarAdministradorAsync(new EliminacionAdministrador(id)),
+                "No se pudo eliminar el administrador por un error de persistencia.");
         }
+
         /// <inheritdoc />
         public async Task<Result<string>> LoguearAsync(string usuario, string contrasena)
         {
@@ -277,45 +189,120 @@ namespace Administradores.BR.Services
                     ErrorType.Validation);
             }
 
-            try
-            {
-                var mensaje = await _adminRepository.LoguearAsync(
-                    usuario.Trim(),
-                    contrasena);
-
-                if (mensaje.Contains("Logueo exitoso", StringComparison.OrdinalIgnoreCase))
-                {
-                    return Result<string>.Ok(mensaje);
-                }
-
-                return Result<string>.Fail("Nombre de usuario o contraseña incorrectos.", ErrorType.Unauthorized);
-            }
-            catch (DataAccessException)
-            {
-                return Result<string>.Fail("No se pudo verificar el acceso por un error de persistencia.", ErrorType.Unexpected);
-            }
+            return await OperacionSegura.EjecutarAsync(
+                () => VerificarCredencialesAsync(usuario.Trim(), contrasena),
+                "No se pudo verificar el acceso por un error de persistencia.");
         }
+
         /// <inheritdoc />
-        public async Task<Result<IEnumerable<EstudianteExportacionDto>>> ExportarEstudiantesExcelAsync()
+        public Task<Result<IEnumerable<EstudianteExportacionDto>>> ExportarEstudiantesExcelAsync()
         {
-            try
-            {
-                var estudiantes = (await _adminRepository.ListarEstudiantesCarrerasInfoAcaAsync()).ToList();
+            return OperacionSegura.EjecutarAsync(
+                ObtenerEstudiantesParaExportarAsync,
+                "No se pudieron obtener los estudiantes para la exportación por un error de persistencia.");
+        }
 
-                if (!estudiantes.Any())
-                {
-                    return Result<IEnumerable<EstudianteExportacionDto>>.Fail("No hay inscripciones hechas.", ErrorType.NotFound);
-                }
+        private async Task<Result<IEnumerable<Administrador>>> ObtenerListadoAsync()
+        {
+            var administradores = await _adminRepository.ListarAsync();
 
-                return Result<IEnumerable<EstudianteExportacionDto>>.Ok(estudiantes);
-            }
-            catch (DataAccessException)
+            return Result<IEnumerable<Administrador>>.Ok(administradores);
+        }
+
+        private async Task<Result<Administrador>> ConsultarPorIdAsync(int id)
+        {
+            var administrador = await _adminRepository.ObtenerPorIdAsync(id);
+
+            if (administrador is null)
             {
-                return Result<IEnumerable<EstudianteExportacionDto>>.Fail(
-                    "No se pudieron obtener los estudiantes para la exportación por un error de persistencia.",
-                    ErrorType.Unexpected
-                );
+                return Result<Administrador>.Fail(
+                    "No existe un administrador con el ID indicado.",
+                    ErrorType.NotFound);
             }
+
+            return Result<Administrador>.Ok(administrador);
+        }
+
+        private async Task<Result<bool>> RegistrarAdministradorAsync(AltaAdministrador datos)
+        {
+            var falla = await _reglasAlta.ValidarAsync(datos);
+
+            if (falla is not null)
+            {
+                return Result<bool>.Fail(falla.Mensaje, falla.Tipo);
+            }
+
+            await _adminRepository.CrearAsync(new Administrador
+            {
+                Admin_Nom_Ape = datos.Nombre,
+                Admin_DNI = datos.Dni,
+                Admin_Tipo_DNI = datos.TipoDni,
+                Admin_Nom_Usuario = datos.Usuario,
+                Admin_Contra = datos.Contrasena
+            });
+
+            return Result<bool>.Ok(true);
+        }
+
+        private async Task<Result<bool>> ModificarAdministradorAsync(EdicionAdministrador datos)
+        {
+            var falla = await _reglasEdicion.ValidarAsync(datos);
+
+            if (falla is not null)
+            {
+                return Result<bool>.Fail(falla.Mensaje, falla.Tipo);
+            }
+
+            await _adminRepository.EditarAsync(new Administrador
+            {
+                ID_Admin = datos.Id,
+                Admin_Nom_Ape = datos.Nombre,
+                Admin_DNI = datos.Dni,
+                Admin_Tipo_DNI = datos.TipoDni,
+                Admin_Nom_Usuario = datos.Usuario,
+                Admin_Contra = datos.Contrasena,
+                Row_Version = datos.Version
+            });
+
+            return Result<bool>.Ok(true);
+        }
+
+        private async Task<Result<bool>> BorrarAdministradorAsync(EliminacionAdministrador datos)
+        {
+            var falla = await _reglasEliminacion.ValidarAsync(datos);
+
+            if (falla is not null)
+            {
+                return Result<bool>.Fail(falla.Mensaje, falla.Tipo);
+            }
+
+            await _adminRepository.EliminarAsync(datos.Id);
+
+            return Result<bool>.Ok(true);
+        }
+
+        private async Task<Result<string>> VerificarCredencialesAsync(string usuario, string contrasena)
+        {
+            var mensaje = await _adminRepository.LoguearAsync(usuario, contrasena);
+
+            if (mensaje.Contains("Logueo exitoso", StringComparison.OrdinalIgnoreCase))
+            {
+                return Result<string>.Ok(mensaje);
+            }
+
+            return Result<string>.Fail("Nombre de usuario o contraseña incorrectos.", ErrorType.Unauthorized);
+        }
+
+        private async Task<Result<IEnumerable<EstudianteExportacionDto>>> ObtenerEstudiantesParaExportarAsync()
+        {
+            var estudiantes = (await _adminRepository.ListarEstudiantesCarrerasInfoAcaAsync()).ToList();
+
+            if (!estudiantes.Any())
+            {
+                return Result<IEnumerable<EstudianteExportacionDto>>.Fail("No hay inscripciones hechas.", ErrorType.NotFound);
+            }
+
+            return Result<IEnumerable<EstudianteExportacionDto>>.Ok(estudiantes);
         }
     }
 }

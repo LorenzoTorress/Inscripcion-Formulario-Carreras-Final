@@ -25,6 +25,12 @@ namespace Administradores.BR.Interfaces.Services
         Task<Result<IEnumerable<HabilitacionFormulario>>> GetAllAsync();
 
         /// <summary>
+        /// Obtiene los datos actuales de un formulario desde la base de datos.
+        /// </summary>
+        /// <param name="id">Identificador del formulario.</param>
+        Task<Result<HabilitacionFormulario>> ObtenerPorIdAsync(int id);
+
+        /// <summary>
         /// Crea un nuevo formulario después de validar sus datos y comprobar
         /// las restricciones de cantidad y año.
         /// </summary>

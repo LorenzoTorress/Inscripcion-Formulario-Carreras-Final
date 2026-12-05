@@ -1,91 +1,133 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Administradores.BR.Interfaces.Validators;
+using Administradores.BR.Validadores.Reglas;
 using Administradores.Models.Administradores.DTOs;
 
 namespace Administradores.BR.Validadores
 {
     /// <summary>
     /// Implementa las validaciones de los datos de los administradores,
-    /// incluyendo campos obligatorios, longitudes máximas y formato del DNI.
+    /// incluyendo campos obligatorios, formato del DNI y longitudes máximas.
+    /// Las reglas se componen en una <see cref="CadenaDeReglas{T}"/> que se
+    /// evalúa en orden y devuelve el primer error encontrado.
     /// </summary>
     public class AdministradorValidador : IAdministradorValidator
     {
+        /// <summary>
+        /// Datos comunes de un administrador, independientes de si se crea o se edita.
+        /// Los textos se guardan ya sin espacios en los extremos, salvo la contraseña,
+        /// para que las reglas no tengan que normalizarlos una por una.
+        /// </summary>
+        private sealed record DatosAdministrador(
+            string? Nombre,
+            string? Dni,
+            string? TipoDni,
+            string? Usuario,
+            string? Contrasena)
+        {
+            /// <summary>
+            /// Crea los datos quitando los espacios de los extremos de cada texto.
+            /// La contraseña se conserva tal como fue ingresada.
+            /// </summary>
+            public static DatosAdministrador Normalizar(
+                string? nombre,
+                string? dni,
+                string? tipoDni,
+                string? usuario,
+                string? contrasena)
+            {
+                return new DatosAdministrador(
+                    Recortar(nombre),
+                    Recortar(dni),
+                    Recortar(tipoDni),
+                    Recortar(usuario),
+                    contrasena);
+            }
+
+            private static string? Recortar(string? valor)
+            {
+                return valor?.Trim();
+            }
+        }
+
+        private readonly CadenaDeReglas<DatosAdministrador> _reglas;
+        private readonly VersionObligatoriaRegla<EditarAdminDto> _reglaVersion = new(
+            a => a.Row_Version,
+            "La versión del registro es obligatoria. Recargá la página para obtener los datos actuales.");
+
+        /// <summary>
+        /// Inicializa el validador con el conjunto de reglas de un administrador.
+        /// El orden de las reglas determina qué error se informa primero:
+        /// primero los campos obligatorios, luego el formato del DNI y por último las longitudes.
+        /// </summary>
+        public AdministradorValidador()
+        {
+            _reglas = new CadenaDeReglas<DatosAdministrador>(
+                ReglasObligatorias()
+                    .Concat(ReglasFormatoDni())
+                    .Concat(ReglasLongitud())
+                    .ToArray());
+        }
+
+        private static IRegla<DatosAdministrador>[] ReglasObligatorias()
+        {
+            return new IRegla<DatosAdministrador>[]
+            {
+                new CampoObligatorioRegla<DatosAdministrador>(d => d.Nombre, "El nombre y apellido son obligatorios."),
+                new CampoObligatorioRegla<DatosAdministrador>(d => d.Dni, "El DNI es obligatorio."),
+                new CampoObligatorioRegla<DatosAdministrador>(d => d.TipoDni, "El tipo de DNI es obligatorio."),
+                new CampoObligatorioRegla<DatosAdministrador>(d => d.Usuario, "El nombre de usuario es obligatorio."),
+                new CampoObligatorioRegla<DatosAdministrador>(d => d.Contrasena, "La contraseña es obligatoria.")
+            };
+        }
+
+        private static IRegla<DatosAdministrador>[] ReglasFormatoDni()
+        {
+            return new IRegla<DatosAdministrador>[]
+            {
+                new SoloDigitosRegla<DatosAdministrador>(d => d.Dni, "El DNI solo puede contener números."),
+                new LongitudExactaRegla<DatosAdministrador>(d => d.Dni, 8, "El DNI tiene que contener 8 caracteres.")
+            };
+        }
+
+        private static IRegla<DatosAdministrador>[] ReglasLongitud()
+        {
+            return new IRegla<DatosAdministrador>[]
+            {
+                new LongitudMaximaRegla<DatosAdministrador>(d => d.Nombre, 100, "El nombre y apellido no pueden superar los 100 caracteres."),
+                new LongitudMaximaRegla<DatosAdministrador>(d => d.TipoDni, 40, "El tipo de DNI no puede superar los 40 caracteres."),
+                new LongitudMaximaRegla<DatosAdministrador>(d => d.Usuario, 30, "El nombre de usuario no puede superar los 30 caracteres."),
+                new LongitudMaximaRegla<DatosAdministrador>(d => d.Contrasena, 255, "La contraseña no puede superar los 255 caracteres.")
+            };
+        }
+
         /// <inheritdoc />
         public string? ValidarCrear(CrearAdminDto? admin)
         {
             if (admin is null)
                 return "Los datos del administrador son obligatorios.";
 
-            return ValidarDatos(
+            return _reglas.Validar(DatosAdministrador.Normalizar(
                 admin.Admin_Nom_Ape,
                 admin.Admin_DNI,
                 admin.Admin_Tipo_DNI,
                 admin.Admin_Nom_Usuario,
-                admin.Admin_Contra);
+                admin.Admin_Contra));
         }
+
         /// <inheritdoc />
         public string? ValidarEditar(EditarAdminDto? admin)
         {
             if (admin is null)
                 return "Los datos del administrador son obligatorios.";
 
-            return ValidarDatos(
+            var errorDatos = _reglas.Validar(DatosAdministrador.Normalizar(
                 admin.Admin_Nom_Ape,
                 admin.Admin_DNI,
                 admin.Admin_Tipo_DNI,
                 admin.Admin_Nom_Usuario,
-                admin.Admin_Contra);
-        }
+                admin.Admin_Contra));
 
-        private string? ValidarDatos(
-            string? nombre,
-            string? dni,
-            string? tipoDni,
-            string? usuario,
-            string? contraseña)
-        {
-            if (string.IsNullOrWhiteSpace(nombre))
-                return "El nombre y apellido son obligatorios.";
-
-            if (string.IsNullOrWhiteSpace(dni))
-                return "El DNI es obligatorio.";
-
-            if (string.IsNullOrWhiteSpace(tipoDni))
-                return "El tipo de DNI es obligatorio.";
-
-            if (string.IsNullOrWhiteSpace(usuario))
-                return "El nombre de usuario es obligatorio.";
-
-            if (string.IsNullOrWhiteSpace(contraseña))
-                return "La contraseña es obligatoria.";
-
-            nombre = nombre.Trim();
-            dni = dni.Trim();
-            tipoDni = tipoDni.Trim();
-            usuario = usuario.Trim();
-
-            if (dni.Any(c => c < '0' || c > '9'))
-                return "El DNI solo puede contener números.";
-
-            if (nombre.Length > 100)
-                return "El nombre y apellido no pueden superar los 100 caracteres.";
-
-            if (dni.Length != 8)
-                return "El DNI tiene que contener 8 caracteres.";
-
-            if (tipoDni.Length > 40)
-                return "El tipo de DNI no puede superar los 40 caracteres.";
-
-            if (usuario.Length > 30)
-                return "El nombre de usuario no puede superar los 30 caracteres.";
-
-            if (contraseña.Length > 255)
-                return "La contraseña no puede superar los 255 caracteres.";
-
-            return null;
+            return errorDatos ?? _reglaVersion.Validar(admin);
         }
     }
 }

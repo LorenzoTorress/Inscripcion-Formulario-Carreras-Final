@@ -21,6 +21,13 @@ namespace Administradores.BR.Interfaces.Repositories
         Task<IEnumerable<HabilitacionFormulario>> ListarAsync();
 
         /// <summary>
+        /// Obtiene los datos actuales de un formulario, incluida su versión de fila.
+        /// </summary>
+        /// <param name="id">Identificador del formulario.</param>
+        /// <returns>El formulario, o <see langword="null"/> si no existe.</returns>
+        Task<HabilitacionFormulario?> ObtenerPorIdAsync(int id);
+
+        /// <summary>
         /// Registra un nuevo formulario de habilitación.
         /// </summary>
         /// <param name="formulario">

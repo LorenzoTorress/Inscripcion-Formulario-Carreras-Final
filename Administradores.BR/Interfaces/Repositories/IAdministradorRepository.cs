@@ -20,6 +20,13 @@ namespace Administradores.BR.Interfaces.Repositories
         Task<IEnumerable<Administrador>> ListarAsync();
 
         /// <summary>
+        /// Obtiene los datos actuales de un administrador, incluida su versión de fila.
+        /// </summary>
+        /// <param name="id">Identificador del administrador.</param>
+        /// <returns>El administrador, o <see langword="null"/> si no existe.</returns>
+        Task<Administrador?> ObtenerPorIdAsync(int id);
+
+        /// <summary>
         /// Registra un nuevo administrador en el sistema.
         /// </summary>
         /// <param name="admin">Administrador que se desea registrar.</param>
