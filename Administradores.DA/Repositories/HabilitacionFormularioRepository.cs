@@ -17,6 +17,9 @@ namespace Administradores.DA.Repositories
     /// </summary>
     public class HabilitacionFormularioRepository : IHabilitacionFormularioRepository
     {
+        /// <summary>
+        /// Cadena de conexion utilizada para establecer conexion con la base de datos.
+        /// </summary>
         private readonly string _connectionString;
 
         /// <summary>
@@ -51,6 +54,29 @@ namespace Administradores.DA.Repositories
         }
 
         /// <inheritdoc />
+        /// <inheritdoc />
+        public async Task<HabilitacionFormulario?> ObtenerPorIdAsync(int id)
+        {
+            try
+            {
+                using var connection = new SqlConnection(_connectionString);
+
+                var parameters = new DynamicParameters();
+                parameters.Add("@ID_Hab_Form", id);
+
+                return await connection.QuerySingleOrDefaultAsync<HabilitacionFormulario>(
+                    "sp_Obtener_Habilitacion_Formulario_Por_Id",
+                    parameters,
+                    commandType: CommandType.StoredProcedure);
+            }
+            catch (Exception ex)
+            {
+                throw new DataAccessException(
+                    "Error al obtener el formulario por su ID.",
+                    ex);
+            }
+        }
+
         public async Task CrearAsync(HabilitacionFormulario formulario)
         {
             try
@@ -99,11 +125,24 @@ namespace Administradores.DA.Repositories
                 parameters.Add(
                     "@Hab_Form_Estado",
                     formulario.Hab_Form_Estado);
+                parameters.Add("@Row_Version", formulario.Row_Version);
 
-                await connection.ExecuteAsync(
-                    "sp_Update_Habilitacion_Formulario",
+                // El procedimiento solo modifica la fila si la versión coincide
+                // con la que el usuario consultó; devuelve la cantidad de filas afectadas.
+                var filasAfectadas = await connection.QuerySingleAsync<int>(
+                    "sp_Update_Habilitacion_Formulario_Concurrente",
                     parameters,
                     commandType: CommandType.StoredProcedure);
+
+                if (filasAfectadas == 0)
+                {
+                    throw new ConcurrenciaException(
+                        "El formulario fue modificado o eliminado por otro usuario.");
+                }
+            }
+            catch (ConcurrenciaException)
+            {
+                throw;
             }
             catch (Exception ex)
             {

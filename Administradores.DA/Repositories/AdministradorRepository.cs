@@ -18,6 +18,9 @@ namespace Administradores.DA.Repositories
     /// </summary>
     public class AdministradorRepository : IAdministradorRepository
     {
+        /// <summary>
+        /// Cadena de conexion utilizada para establecer conexion con la base de datos.
+        /// </summary>
         private readonly string _connectionString;
 
         /// <summary>
@@ -61,6 +64,30 @@ namespace Administradores.DA.Repositories
         }
 
         /// <inheritdoc />
+        /// <inheritdoc />
+        public async Task<Administrador?> ObtenerPorIdAsync(int id)
+        {
+            try
+            {
+                using var connection = new SqlConnection(_connectionString);
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add("@Id", id);
+
+                return await connection.QuerySingleOrDefaultAsync<Administrador>(
+                    "SP_Administrador_ObtenerPorId",
+                    parameters,
+                    commandType: CommandType.StoredProcedure);
+            }
+            catch (SqlException ex)
+            {
+                throw new DataAccessException(
+                    "Error al obtener el administrador por su ID.",
+                    ex);
+            }
+        }
+
         public async Task EditarAsync(Administrador admin)
         {
             try
@@ -75,11 +102,20 @@ namespace Administradores.DA.Repositories
                 parameters.Add("@Nuevo_Admin_Tipo_DNI", admin.Admin_Tipo_DNI);
                 parameters.Add("@Nuevo_Admin_Nom_Usuario", admin.Admin_Nom_Usuario);
                 parameters.Add("@Nuevo_Admin_Contra", admin.Admin_Contra);
+                parameters.Add("@Row_Version", admin.Row_Version);
 
-                await connection.ExecuteAsync(
-                    "Admin_Update",
+                // El procedimiento solo modifica la fila si la versión coincide
+                // con la que el usuario consultó; devuelve la cantidad de filas afectadas.
+                var filasAfectadas = await connection.QuerySingleAsync<int>(
+                    "SP_Administrador_Editar_Concurrente",
                     parameters,
                     commandType: CommandType.StoredProcedure);
+
+                if (filasAfectadas == 0)
+                {
+                    throw new ConcurrenciaException(
+                        "El administrador fue modificado o eliminado por otro usuario.");
+                }
             }
             catch (SqlException ex)
             {
