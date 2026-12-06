@@ -11,24 +11,15 @@ using Microsoft.Data.SqlClient;
 
 namespace Administradores.DA.Repositories
 {
-    /// <summary>
     /// Implementa las operaciones de acceso a datos para gestionar los formularios
     /// de habilitación mediante procedimientos almacenados.
-    /// </summary>
     public class HabilitacionFormularioRepository : IHabilitacionFormularioRepository
     {
-        /// <summary>
         /// Cadena de conexion utilizada para establecer conexion con la base de datos.
-        /// </summary>
         private readonly string _connectionString;
 
-        /// <summary>
         /// Inicializa una nueva instancia de <see cref="HabilitacionFormularioRepository"/>
         /// con la cadena de conexión a la base de datos.
-        /// </summary>
-        /// <param name="connectionString">
-        /// Cadena de conexión utilizada para establecer conexiones con la base de datos.
-        /// </param>
         public HabilitacionFormularioRepository(string connectionString)
         {
             _connectionString = connectionString;
@@ -127,22 +118,16 @@ namespace Administradores.DA.Repositories
                     formulario.Hab_Form_Estado);
                 parameters.Add("@Row_Version", formulario.Row_Version);
 
-                // El procedimiento solo modifica la fila si la versión coincide
-                // con la que el usuario consultó; devuelve la cantidad de filas afectadas.
-                var filasAfectadas = await connection.QuerySingleAsync<int>(
-                    "sp_Update_Habilitacion_Formulario_Concurrente",
+                // El procedimiento valida la versión y lanza el error 50100 si quedó obsoleta.
+                await connection.ExecuteAsync(
+                    "sp_Update_Habilitacion_Formulario",
                     parameters,
                     commandType: CommandType.StoredProcedure);
-
-                if (filasAfectadas == 0)
-                {
-                    throw new ConcurrenciaException(
-                        "El formulario fue modificado o eliminado por otro usuario.");
-                }
             }
-            catch (ConcurrenciaException)
+            catch (SqlException ex) when (ex.Number == 50100)
             {
-                throw;
+                throw new ConcurrenciaException(
+                    "El formulario fue modificado o eliminado por otro usuario.");
             }
             catch (Exception ex)
             {

@@ -4,11 +4,9 @@ using Administradores.Models.Formularios.DTOs;
 
 namespace Administradores.BR.Validadores
 {
-    /// <summary>
     /// Implementa las validaciones de los datos de los formularios de habilitación.
     /// Las reglas se componen en cadenas independientes para la creación y la edición,
     /// reutilizando las reglas de fechas y de estado.
-    /// </summary>
     public class HabilitacionFormularioValidador : IHabilitacionFormularioValidator
     {
         private static readonly string[] EstadosPermitidos = { "HABILITADO", "DESHABILITADO" };
@@ -16,9 +14,7 @@ namespace Administradores.BR.Validadores
         private readonly CadenaDeReglas<CrearHabilitacionFormularioDto> _reglasCrear;
         private readonly CadenaDeReglas<EditarHabilitacionFormularioDto> _reglasEditar;
 
-        /// <summary>
         /// Inicializa el validador con las reglas de creación y de edición de un formulario.
-        /// </summary>
         public HabilitacionFormularioValidador()
         {
             _reglasCrear = new CadenaDeReglas<CrearHabilitacionFormularioDto>(

@@ -3,17 +3,12 @@ using Administradores.Models.Results;
 
 namespace Administradores.BR.Validadores.Reglas
 {
-    /// <summary>
     /// Regla que exige que el administrador indicado exista en la base de datos.
-    /// </summary>
-    /// <typeparam name="T">Tipo de dato que contiene el identificador.</typeparam>
     public sealed class AdministradorExisteRegla<T> : IReglaAsync<T>
     {
         private readonly IAdministradorRepository _repositorio;
         private readonly Func<T, int> _id;
 
-        /// <param name="repositorio">Repositorio de administradores.</param>
-        /// <param name="id">Función que obtiene el identificador a comprobar.</param>
         public AdministradorExisteRegla(IAdministradorRepository repositorio, Func<T, int> id)
         {
             _repositorio = repositorio;
@@ -32,17 +27,12 @@ namespace Administradores.BR.Validadores.Reglas
         }
     }
 
-    /// <summary>
     /// Regla que impide eliminar al superadministrador.
-    /// </summary>
-    /// <typeparam name="T">Tipo de dato que contiene el identificador.</typeparam>
     public sealed class NoEsSuperAdminRegla<T> : IReglaAsync<T>
     {
         private readonly IAdministradorRepository _repositorio;
         private readonly Func<T, int> _id;
 
-        /// <param name="repositorio">Repositorio de administradores.</param>
-        /// <param name="id">Función que obtiene el identificador a comprobar.</param>
         public NoEsSuperAdminRegla(IAdministradorRepository repositorio, Func<T, int> id)
         {
             _repositorio = repositorio;
@@ -61,17 +51,13 @@ namespace Administradores.BR.Validadores.Reglas
         }
     }
 
-    /// <summary>
     /// Regla que consulta si el administrador editado es el superadministrador y
     /// aplica las restricciones sobre los valores reservados.
-    /// </summary>
     public sealed class RestriccionesSuperAdminRegla : IReglaAsync<EdicionAdministrador>
     {
         private readonly IAdministradorRepository _repositorio;
         private readonly CadenaDeReglas<RestriccionAdministrador> _restricciones;
 
-        /// <param name="repositorio">Repositorio de administradores.</param>
-        /// <param name="restricciones">Cadena síncrona con las restricciones a aplicar.</param>
         public RestriccionesSuperAdminRegla(
             IAdministradorRepository repositorio,
             CadenaDeReglas<RestriccionAdministrador> restricciones)
@@ -97,14 +83,11 @@ namespace Administradores.BR.Validadores.Reglas
         }
     }
 
-    /// <summary>
     /// Regla que exige que el DNI y su tipo no estén registrados al dar de alta.
-    /// </summary>
     public sealed class DniUnicoEnAltaRegla : IReglaAsync<AltaAdministrador>
     {
         private readonly IAdministradorRepository _repositorio;
 
-        /// <param name="repositorio">Repositorio de administradores.</param>
         public DniUnicoEnAltaRegla(IAdministradorRepository repositorio)
         {
             _repositorio = repositorio;
@@ -122,14 +105,11 @@ namespace Administradores.BR.Validadores.Reglas
         }
     }
 
-    /// <summary>
     /// Regla que exige que el nombre de usuario no esté registrado al dar de alta.
-    /// </summary>
     public sealed class UsuarioUnicoEnAltaRegla : IReglaAsync<AltaAdministrador>
     {
         private readonly IAdministradorRepository _repositorio;
 
-        /// <param name="repositorio">Repositorio de administradores.</param>
         public UsuarioUnicoEnAltaRegla(IAdministradorRepository repositorio)
         {
             _repositorio = repositorio;
@@ -147,14 +127,11 @@ namespace Administradores.BR.Validadores.Reglas
         }
     }
 
-    /// <summary>
     /// Regla que exige que el DNI y su tipo no pertenezcan a otro administrador al editar.
-    /// </summary>
     public sealed class DniUnicoEnEdicionRegla : IReglaAsync<EdicionAdministrador>
     {
         private readonly IAdministradorRepository _repositorio;
 
-        /// <param name="repositorio">Repositorio de administradores.</param>
         public DniUnicoEnEdicionRegla(IAdministradorRepository repositorio)
         {
             _repositorio = repositorio;
@@ -172,14 +149,11 @@ namespace Administradores.BR.Validadores.Reglas
         }
     }
 
-    /// <summary>
     /// Regla que exige que el nombre de usuario no pertenezca a otro administrador al editar.
-    /// </summary>
     public sealed class UsuarioUnicoEnEdicionRegla : IReglaAsync<EdicionAdministrador>
     {
         private readonly IAdministradorRepository _repositorio;
 
-        /// <param name="repositorio">Repositorio de administradores.</param>
         public UsuarioUnicoEnEdicionRegla(IAdministradorRepository repositorio)
         {
             _repositorio = repositorio;

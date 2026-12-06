@@ -2,7 +2,7 @@ using Administradores.Models.Results;
 
 namespace Administradores.API.Http.ClasesEstrategias
 {
-    /// <summary>Recurso inexistente: HTTP 404.</summary>
+    /// Recurso inexistente: HTTP 404.
     public sealed class RespuestaErrorInesperado : IRespuestaErrorStrategy
     {
         // Qué tipo de error maneja esta estrategia

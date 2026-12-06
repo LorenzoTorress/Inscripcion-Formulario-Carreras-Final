@@ -1,4 +1,4 @@
-USE master;
+ï»¿USE master;
 GO
 
 IF DB_ID(N'FormularioInscripcionCarreras') IS NOT NULL
@@ -59,7 +59,7 @@ CREATE TABLE Estudiantes
     Est_Fecha_Nac DATE NOT NULL,
     Est_Direccion NVARCHAR(80) NOT NULL,
     Est_Titulo_Sec VARCHAR(50) NOT NULL,
-    Est_Año_Egreso DATE NULL,
+    Est_AÃ±o_Egreso DATE NULL,
     ID_Pais INT NOT NULL,
     CONSTRAINT FK_Estudiantes_Pais FOREIGN KEY (ID_Pais) REFERENCES Pais(ID_Pais)
 );
@@ -68,7 +68,7 @@ GO
 CREATE TABLE Habilitacion_Formulario
 (
     ID_Hab_Form INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    Hab_Form_Año INT NOT NULL UNIQUE,
+    Hab_Form_AÃ±o INT NOT NULL UNIQUE,
     Hab_Form_Fecha_Inicio DATE NOT NULL,
     Hab_Form_Fecha_Cierre DATE NOT NULL,
     Hab_Form_Estado VARCHAR(20) NOT NULL
@@ -169,7 +169,7 @@ BEGIN
     SET NOCOUNT ON;
 
     -- ============================================================
-    -- VALIDACIÓN: ID
+    -- VALIDACIÃ“N: ID
     -- ============================================================
 
     IF @ID_Admin IS NULL
@@ -180,7 +180,7 @@ BEGIN
 
 
     -- ============================================================
-    -- VALIDACIÓN: EXISTENCIA
+    -- VALIDACIÃ“N: EXISTENCIA
     -- ============================================================
 
     IF NOT EXISTS
@@ -219,7 +219,7 @@ BEGIN
 
 
     -- ============================================================
-    -- DELETE + CREACIÓN DEL SUPER ADMIN SI ES NECESARIO
+    -- DELETE + CREACIÃ“N DEL SUPER ADMIN SI ES NECESARIO
     -- ============================================================
 
     BEGIN TRY
@@ -232,7 +232,7 @@ BEGIN
 
         -- ========================================================
         -- SI NO QUEDAN ADMINISTRADORES,
-        -- CREAR EL SUPER ADMIN GENÉRICO
+        -- CREAR EL SUPER ADMIN GENÃ‰RICO
         -- ========================================================
 
         IF NOT EXISTS
@@ -294,7 +294,7 @@ BEGIN
     SET NOCOUNT ON;
 
     -- ============================================================
-    -- VALIDACIÓN: ID
+    -- VALIDACIÃ“N: ID
     -- ============================================================
 
     IF @ID_Admin IS NULL
@@ -316,53 +316,53 @@ BEGIN
 
     IF @Row_Version IS NULL
     BEGIN
-        RAISERROR(N'La versión del registro no puede ser nula.', 16, 1);
+        RAISERROR(N'La versiÃ³n del registro no puede ser nula.', 16, 1);
         RETURN;
     END
 
 
     -- ============================================================
-    -- VALIDACIÓN: CAMPOS OBLIGATORIOS
+    -- VALIDACIÃ“N: CAMPOS OBLIGATORIOS
     -- ============================================================
 
     IF @Nuevo_Admin_Nom_Ape IS NULL
        OR LTRIM(RTRIM(@Nuevo_Admin_Nom_Ape)) = ''
     BEGIN
-        RAISERROR(N'El nombre y apellido no pueden ser nulos ni estar vacíos.', 16, 1);
+        RAISERROR(N'El nombre y apellido no pueden ser nulos ni estar vacÃ­os.', 16, 1);
         RETURN;
     END
 
     IF @Nuevo_Admin_DNI IS NULL
        OR LTRIM(RTRIM(@Nuevo_Admin_DNI)) = ''
     BEGIN
-        RAISERROR(N'El DNI no puede ser nulo ni estar vacío.', 16, 1);
+        RAISERROR(N'El DNI no puede ser nulo ni estar vacÃ­o.', 16, 1);
         RETURN;
     END
 
     IF @Nuevo_Admin_Tipo_DNI IS NULL
        OR LTRIM(RTRIM(@Nuevo_Admin_Tipo_DNI)) = ''
     BEGIN
-        RAISERROR(N'El tipo de DNI no puede ser nulo ni estar vacío.', 16, 1);
+        RAISERROR(N'El tipo de DNI no puede ser nulo ni estar vacÃ­o.', 16, 1);
         RETURN;
     END
 
     IF @Nuevo_Admin_Nom_Usuario IS NULL
        OR LTRIM(RTRIM(@Nuevo_Admin_Nom_Usuario)) = ''
     BEGIN
-        RAISERROR(N'El nombre de usuario no puede ser nulo ni estar vacío.', 16, 1);
+        RAISERROR(N'El nombre de usuario no puede ser nulo ni estar vacÃ­o.', 16, 1);
         RETURN;
     END
 
     IF @Nuevo_Admin_Contra IS NULL
        OR LTRIM(RTRIM(@Nuevo_Admin_Contra)) = ''
     BEGIN
-        RAISERROR(N'La contraseña no puede ser nula ni estar vacía.', 16, 1);
+        RAISERROR(N'La contraseÃ±a no puede ser nula ni estar vacÃ­a.', 16, 1);
         RETURN;
     END
 
 
     -- ============================================================
-    -- VALIDACIÓN: LONGITUD
+    -- VALIDACIÃ“N: LONGITUD
     -- ============================================================
 
     IF LEN(@Nuevo_Admin_Nom_Ape) > 100
@@ -391,7 +391,7 @@ BEGIN
 
     IF LEN(@Nuevo_Admin_Contra) > 255
     BEGIN
-        RAISERROR(N'El largo de la contraseña informada es superior al permitido (255 caracteres).', 16, 1);
+        RAISERROR(N'El largo de la contraseÃ±a informada es superior al permitido (255 caracteres).', 16, 1);
         RETURN;
     END
 
@@ -403,7 +403,7 @@ BEGIN
     IF LOWER(LTRIM(RTRIM(@Nuevo_Admin_Nom_Usuario))) = 'admin'
     BEGIN
         RAISERROR(
-            N'El nombre de usuario "admin" está reservado para el super administrador.',
+            N'El nombre de usuario "admin" estÃ¡ reservado para el super administrador.',
             16,
             1
         );
@@ -414,7 +414,7 @@ BEGIN
        AND UPPER(LTRIM(RTRIM(@Nuevo_Admin_Tipo_DNI))) = 'DNI'
     BEGIN
         RAISERROR(
-            N'El DNI 00000000 está reservado para el super administrador.',
+            N'El DNI 00000000 estÃ¡ reservado para el super administrador.',
             16,
             1
         );
@@ -423,7 +423,7 @@ BEGIN
 
 
     -- ============================================================
-    -- VALIDACIÓN: DNI + TIPO DE DNI
+    -- VALIDACIÃ“N: DNI + TIPO DE DNI
     -- ============================================================
 
     IF EXISTS
@@ -445,7 +445,7 @@ BEGIN
 
 
     -- ============================================================
-    -- VALIDACIÓN: USUARIO
+    -- VALIDACIÃ“N: USUARIO
     -- ============================================================
 
     IF EXISTS
@@ -506,7 +506,7 @@ BEGIN
 
     IF @FilasModificadas = 0
     BEGIN
-        THROW 50100, N'El administrador fue modificado o eliminado por otro usuario mientras se editaba. Recargá la página para ver los datos actuales.', 1;
+        THROW 50100, N'El administrador fue modificado o eliminado por otro usuario mientras se editaba. RecargÃ¡ la pÃ¡gina para ver los datos actuales.', 1;
     END
 END;
 GO
@@ -516,48 +516,48 @@ CREATE OR ALTER PROCEDURE Agregar_Admin
     @Admin_DNI          VARCHAR(8),
     @Admin_Tipo_DNI     VARCHAR(40),
     @Admin_Nom_Usuario  VARCHAR(30),
-    @Admin_Contraseña   VARCHAR(255)
+    @Admin_ContraseÃ±a   VARCHAR(255)
 AS
 BEGIN
     SET NOCOUNT ON;
 
     -- ============================================================
-    -- VALIDACIÓN: CAMPOS OBLIGATORIOS
+    -- VALIDACIÃ“N: CAMPOS OBLIGATORIOS
     -- ============================================================
 
     IF @Admin_Nom_Ape IS NULL OR LTRIM(RTRIM(@Admin_Nom_Ape)) = ''
     BEGIN
-        RAISERROR(N'El nombre y apellido no pueden ser nulos ni estar vacíos.', 16, 1);
+        RAISERROR(N'El nombre y apellido no pueden ser nulos ni estar vacÃ­os.', 16, 1);
         RETURN;
     END
 
     IF @Admin_DNI IS NULL OR LTRIM(RTRIM(@Admin_DNI)) = ''
     BEGIN
-        RAISERROR(N'El DNI no puede ser nulo ni estar vacío.', 16, 1);
+        RAISERROR(N'El DNI no puede ser nulo ni estar vacÃ­o.', 16, 1);
         RETURN;
     END
 
     IF @Admin_Tipo_DNI IS NULL OR LTRIM(RTRIM(@Admin_Tipo_DNI)) = ''
     BEGIN
-        RAISERROR(N'El tipo de DNI no puede ser nulo ni estar vacío.', 16, 1);
+        RAISERROR(N'El tipo de DNI no puede ser nulo ni estar vacÃ­o.', 16, 1);
         RETURN;
     END
 
     IF @Admin_Nom_Usuario IS NULL OR LTRIM(RTRIM(@Admin_Nom_Usuario)) = ''
     BEGIN
-        RAISERROR(N'El nombre de usuario no puede ser nulo ni estar vacío.', 16, 1);
+        RAISERROR(N'El nombre de usuario no puede ser nulo ni estar vacÃ­o.', 16, 1);
         RETURN;
     END
 
-    IF @Admin_Contraseña IS NULL OR LTRIM(RTRIM(@Admin_Contraseña)) = ''
+    IF @Admin_ContraseÃ±a IS NULL OR LTRIM(RTRIM(@Admin_ContraseÃ±a)) = ''
     BEGIN
-        RAISERROR(N'La contraseña no puede ser nula ni estar vacía.', 16, 1);
+        RAISERROR(N'La contraseÃ±a no puede ser nula ni estar vacÃ­a.', 16, 1);
         RETURN;
     END
 
 
     -- ============================================================
-    -- VALIDACIÓN: LONGITUD
+    -- VALIDACIÃ“N: LONGITUD
     -- ============================================================
 
     IF LEN(@Admin_Nom_Ape) > 100
@@ -584,9 +584,9 @@ BEGIN
         RETURN;
     END
 
-    IF LEN(@Admin_Contraseña) > 255
+    IF LEN(@Admin_ContraseÃ±a) > 255
     BEGIN
-        RAISERROR(N'El largo de la contraseña informada es superior al permitido (255 caracteres).', 16, 1);
+        RAISERROR(N'El largo de la contraseÃ±a informada es superior al permitido (255 caracteres).', 16, 1);
         RETURN;
     END
 
@@ -598,7 +598,7 @@ BEGIN
     IF LOWER(LTRIM(RTRIM(@Admin_Nom_Usuario))) = 'admin'
     BEGIN
         RAISERROR(
-            N'El nombre de usuario "admin" está reservado para el super administrador.',
+            N'El nombre de usuario "admin" estÃ¡ reservado para el super administrador.',
             16,
             1
         );
@@ -609,7 +609,7 @@ BEGIN
        AND UPPER(LTRIM(RTRIM(@Admin_Tipo_DNI))) = 'DNI'
     BEGIN
         RAISERROR(
-            N'El DNI 00000000 está reservado para el super administrador.',
+            N'El DNI 00000000 estÃ¡ reservado para el super administrador.',
             16,
             1
         );
@@ -618,7 +618,7 @@ BEGIN
 
 
     -- ============================================================
-    -- VALIDACIÓN: DNI + TIPO DE DNI ÚNICOS
+    -- VALIDACIÃ“N: DNI + TIPO DE DNI ÃšNICOS
     -- ============================================================
 
     IF EXISTS
@@ -635,7 +635,7 @@ BEGIN
 
 
     -- ============================================================
-    -- VALIDACIÓN: USUARIO ÚNICO
+    -- VALIDACIÃ“N: USUARIO ÃšNICO
     -- ============================================================
 
     IF EXISTS
@@ -670,7 +670,7 @@ BEGIN
             @Admin_DNI,
             @Admin_Tipo_DNI,
             @Admin_Nom_Usuario,
-            @Admin_Contraseña
+            @Admin_ContraseÃ±a
         );
 
     END TRY
@@ -888,6 +888,37 @@ BEGIN
     WHERE ID_Admin = @Id;
 END;
 GO
+
+CREATE PROCEDURE Logueo_Admin
+    @Admin_Nom_Usuario NVARCHAR(30),
+    @Admin_Contra      VARCHAR(255),
+    @Mensaje           NVARCHAR(100) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SET @Admin_Nom_Usuario = LTRIM(RTRIM(@Admin_Nom_Usuario));
+
+    IF @Admin_Nom_Usuario IS NULL OR @Admin_Nom_Usuario = N''
+       OR @Admin_Contra IS NULL OR @Admin_Contra = ''
+    BEGIN
+        SET @Mensaje = N'El usuario y la contraseÃ±a son obligatorios.';
+        RETURN;
+    END
+
+    -- El usuario no distingue mayusculas; la contraseÃ±a sï¿½.
+    IF EXISTS
+    (
+        SELECT 1
+        FROM Admins
+        WHERE Admin_Nom_Usuario COLLATE Latin1_General_CI_AS = @Admin_Nom_Usuario
+          AND Admin_Contra COLLATE Latin1_General_CS_AS = @Admin_Contra
+    )
+        SET @Mensaje = N'Logueo exitoso.';
+    ELSE
+        SET @Mensaje = N'Usuario o contraseï¿½a incorrectos.';
+END;
+GO
 /* ============================================================
    PROCEDIMIENTOS - INSCRIPCION
    ============================================================ */
@@ -911,14 +942,14 @@ BEGIN
               AND ID_Hab_Form = @ID_Hab_Form
         )
         BEGIN
-            SET @Mensaje = N'La inscripción ya existe para este estudiante y carrera.';
+            SET @Mensaje = N'La inscripciÃ³n ya existe para este estudiante y carrera.';
         END
         ELSE
         BEGIN
             INSERT INTO Inscripcion (ID_Est, ID_Car, ID_Hab_Form)
             VALUES (@ID_Est, @ID_Car, @ID_Hab_Form);
 
-            SET @Mensaje = N'Inscripción creada exitosamente.';
+            SET @Mensaje = N'InscripciÃ³n creada exitosamente.';
         END
     END TRY
     BEGIN CATCH
@@ -938,10 +969,10 @@ BEGIN
         IF EXISTS (SELECT 1 FROM Inscripcion WHERE ID_Inscripcion = @ID_Inscripcion)
         BEGIN
             DELETE FROM Inscripcion WHERE ID_Inscripcion = @ID_Inscripcion;
-            SET @Mensaje = N'Inscripción eliminada correctamente.';
+            SET @Mensaje = N'InscripciÃ³n eliminada correctamente.';
         END
         ELSE
-            SET @Mensaje = N'No se encontró la inscripción indicada.';
+            SET @Mensaje = N'No se encontrÃ³ la inscripciÃ³n indicada.';
     END TRY
     BEGIN CATCH
         SET @Mensaje = ERROR_MESSAGE();
@@ -961,7 +992,7 @@ CREATE PROCEDURE Estudiantes_Insert
     @Est_Fecha_Nac DATE,
     @Est_Direccion NVARCHAR(80),
     @Est_Titulo_Sec VARCHAR(100),
-    @Est_Año_Egreso DATE,
+    @Est_AÃ±o_Egreso DATE,
     @ID_Pais INT
 AS
 BEGIN
@@ -976,7 +1007,7 @@ BEGIN
         Est_Fecha_Nac,
         Est_Direccion,
         Est_Titulo_Sec,
-        Est_Año_Egreso,
+        Est_AÃ±o_Egreso,
         ID_Pais
     )
     VALUES
@@ -988,7 +1019,7 @@ BEGIN
         @Est_Fecha_Nac,
         @Est_Direccion,
         @Est_Titulo_Sec,
-        @Est_Año_Egreso,
+        @Est_AÃ±o_Egreso,
         @ID_Pais
     );
 END;
@@ -1039,7 +1070,7 @@ BEGIN
     DELETE FROM Inf_Academica
     WHERE ID_Inf_Aca = @ID_Inf_Aca;
 
-    PRINT 'Registro de información académica eliminado correctamente.';
+    PRINT 'Registro de informaciÃ³n acadÃ©mica eliminado correctamente.';
 END;
 GO
 
@@ -1092,7 +1123,7 @@ BEGIN
     DELETE FROM Pais
     WHERE ID_Pais = @ID_Pais;
 
-    PRINT 'País eliminado correctamente.';
+    PRINT 'PaÃ­s eliminado correctamente.';
 END;
 GO
 
@@ -1101,16 +1132,16 @@ GO
    ============================================================ */
 
 CREATE OR ALTER PROCEDURE sp_Insert_Habilitacion_Formulario
-    @Hab_Form_Año INT,
+    @Hab_Form_AÃ±o INT,
     @Hab_Form_Fecha_Inicio DATE,
     @Hab_Form_Fecha_Cierre DATE
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    IF @Hab_Form_Año IS NULL
+    IF @Hab_Form_AÃ±o IS NULL
     BEGIN
-        RAISERROR('El año del formulario no puede ser nulo', 16, 1);
+        RAISERROR('El aÃ±o del formulario no puede ser nulo', 16, 1);
         RETURN;
     END
 
@@ -1134,7 +1165,7 @@ BEGIN
 
     IF (SELECT COUNT(*) FROM Habilitacion_Formulario) >= 2
     BEGIN
-          RAISERROR('No pueden existir más de dos formularios', 16, 1);
+          RAISERROR('No pueden existir mÃ¡s de dos formularios', 16, 1);
           RETURN;
    END
 
@@ -1143,14 +1174,14 @@ BEGIN
 
         INSERT INTO Habilitacion_Formulario
         (
-            Hab_Form_Año,
+            Hab_Form_AÃ±o,
             Hab_Form_Fecha_Inicio,
             Hab_Form_Fecha_Cierre,
             Hab_Form_Estado
         )
         VALUES
         (
-            @Hab_Form_Año,
+            @Hab_Form_AÃ±o,
             @Hab_Form_Fecha_Inicio,
             @Hab_Form_Fecha_Cierre,
             'DESHABILITADO'
@@ -1202,7 +1233,7 @@ BEGIN
 
     IF @Row_Version IS NULL
     BEGIN
-        RAISERROR('La versión del registro no puede ser nula', 16, 1);
+        RAISERROR('La versiÃ³n del registro no puede ser nula', 16, 1);
         RETURN;
     END
 
@@ -1266,7 +1297,7 @@ BEGIN
     -- Control de concurrencia: ninguna fila modificada = otro usuario cambio el registro (error 50100)
     IF @FilasModificadas = 0
     BEGIN
-        THROW 50100, N'El formulario fue modificado o eliminado por otro usuario mientras se editaba. Recargá la página para ver los datos actuales.', 1;
+        THROW 50100, N'El formulario fue modificado o eliminado por otro usuario mientras se editaba. RecargÃ¡ la pÃ¡gina para ver los datos actuales.', 1;
     END
 END;
 GO
@@ -1315,7 +1346,7 @@ BEGIN
 
     SELECT
         ID_Hab_Form,
-        Hab_Form_Año,
+        Hab_Form_AÃ±o,
         Hab_Form_Fecha_Inicio,
         Hab_Form_Fecha_Cierre,
         Hab_Form_Estado
@@ -1331,7 +1362,7 @@ BEGIN
 
     SELECT
         ID_Hab_Form,
-        Hab_Form_Año,
+        Hab_Form_AÃ±o,
         Hab_Form_Fecha_Inicio,
         Hab_Form_Fecha_Cierre,
         Hab_Form_Estado,
@@ -1400,7 +1431,7 @@ BEGIN
         DATEFROMPARTS(YEAR(GETDATE()), 6, 30);
 
     SELECT
-        -- Pendiente: la tabla Inscripcion todavía no posee FechaInscripcion.
+        -- Pendiente: la tabla Inscripcion todavÃ­a no posee FechaInscripcion.
         -- i.FechaInscripcion AS FechaInscripcion,
 
         e.Est_Correo AS CorreoElectronico,
@@ -1412,7 +1443,7 @@ BEGIN
         e.Est_Direccion AS Direccion,
         ia.Inf_Aca_Descripcion AS Posee,
         e.Est_Titulo_Sec AS TituloSecundario,
-        e.Est_Año_Egreso AS AñoEgreso,
+        e.Est_AÃ±o_Egreso AS AÃ±oEgreso,
         CONCAT(c.Car_Nom, ' (', c.Turno, ')') AS CarreraInscripta
     FROM Inscripcion i
     INNER JOIN Estudiantes e
@@ -1443,7 +1474,7 @@ VALUES ('Administrador General',
     '1142')
 GO
 
--- Países
+-- PaÃ­ses
 EXEC Pais_Insert 'Argentina';
 EXEC Pais_Insert 'Uruguay';
 EXEC Pais_Insert 'Bolivia';
@@ -1452,7 +1483,7 @@ EXEC Pais_Insert 'Paraguay';
 EXEC Pais_Insert 'Brasil';
 GO
 
--- IDs de países. No se asume que empiezan en 1.
+-- IDs de paÃ­ses. No se asume que empiezan en 1.
 DECLARE @Argentina INT = (SELECT ID_Pais FROM Pais WHERE Pais_Nombre = 'Argentina');
 DECLARE @Uruguay INT = (SELECT ID_Pais FROM Pais WHERE Pais_Nombre = 'Uruguay');
 DECLARE @Bolivia INT = (SELECT ID_Pais FROM Pais WHERE Pais_Nombre = 'Bolivia');
@@ -1463,16 +1494,16 @@ DECLARE @Brasil INT = (SELECT ID_Pais FROM Pais WHERE Pais_Nombre = 'Brasil');
 IF @Argentina IS NULL OR @Uruguay IS NULL OR @Bolivia IS NULL OR
    @Chile IS NULL OR @Paraguay IS NULL OR @Brasil IS NULL
 BEGIN
-    THROW 50001, 'No se pudieron obtener los IDs de los países.', 1;
+    THROW 50001, 'No se pudieron obtener los IDs de los paÃ­ses.', 1;
 END;
 GO
 
 -- Carreras solicitadas
-EXEC sp_InsertarCarrera N'PROFESORADO DE ECONOMIA', 'MAÑANA', '0001/11';
+EXEC sp_InsertarCarrera N'PROFESORADO DE ECONOMIA', 'MAÃ‘ANA', '0001/11';
 EXEC sp_InsertarCarrera N'PROFESORADO DE ELECTROMECONICA', 'VESPERTINO', '0002/22';
 EXEC sp_InsertarCarrera N'PROFESORADO DE ELECTRONICA', 'VESPERTINO', '0003/33';
 EXEC sp_InsertarCarrera N'PROFESORADO DE FISICA', 'TARDE', '0004/44';
-EXEC sp_InsertarCarrera N'PROFESORADO DE MATEMATICA', 'MAÑANA', '0005/55';
+EXEC sp_InsertarCarrera N'PROFESORADO DE MATEMATICA', 'MAÃ‘ANA', '0005/55';
 EXEC sp_InsertarCarrera N'PROFESORADO DE MATEMATICA', 'VESPERTINO', '0005/55';
 EXEC sp_InsertarCarrera N'TECNICATURA SUPERIOR EN ANALISIS DE SISTEMAS', 'VESPERTINO', '0006/66';
 EXEC sp_InsertarCarrera N'TECNICATURA SUPERIOR EN BIBLIOTECOLOGIA', 'VESPERTINO', '0007/77';
@@ -1480,20 +1511,20 @@ EXEC sp_InsertarCarrera N'TECNICATURA SUPERIOR EN BIBLIOTECOLOGIA DE INSTITUCION
 EXEC sp_InsertarCarrera N'TECNICATURA SUPERIOR EN MANTENIMIENTO INDUSTRIAL', 'VESPERTINO', '0009/99';
 GO
 
--- Habilitación del formulario 2026
+-- HabilitaciÃ³n del formulario 2026
 EXEC sp_Insert_Habilitacion_Formulario
     2026,
     '2026-01-01',
     '2026-12-31';
 GO
 
-DECLARE @ID_Hab_Form INT = (SELECT ID_Hab_Form FROM Habilitacion_Formulario WHERE Hab_Form_Año = 2026);
+DECLARE @ID_Hab_Form INT = (SELECT ID_Hab_Form FROM Habilitacion_Formulario WHERE Hab_Form_AÃ±o = 2026);
 
 IF @ID_Hab_Form IS NULL
-    THROW 50002, 'No se pudo obtener la habilitación del formulario 2026.', 1;
+    THROW 50002, 'No se pudo obtener la habilitaciÃ³n del formulario 2026.', 1;
 GO
 
--- Las únicas dos opciones de información académica solicitadas.
+-- Las Ãºnicas dos opciones de informaciÃ³n acadÃ©mica solicitadas.
 EXEC Inf_Academica_Insert N'Titulo', '2026-01-01', 'HABILITADO';
 EXEC Inf_Academica_Insert N'Constancia de alumno regular', '2026-01-01', 'HABILITADO';
 GO
@@ -1509,25 +1540,25 @@ DECLARE @Chile INT = (SELECT ID_Pais FROM Pais WHERE Pais_Nombre = 'Chile');
 DECLARE @Paraguay INT = (SELECT ID_Pais FROM Pais WHERE Pais_Nombre = 'Paraguay');
 DECLARE @Brasil INT = (SELECT ID_Pais FROM Pais WHERE Pais_Nombre = 'Brasil');
 
-EXEC Estudiantes_Insert N'Lucía Fernández', 40123456, 'lucia.fernandez@gmail.com', '1123456781', '2001-04-15', N'Av. Rivadavia 1234', 'Bachiller', '2019-12-01', @Argentina;
-EXEC Estudiantes_Insert N'Martín González', 42123457, 'martin.gonzalez@gmail.com', '1123456782', '2003-08-22', N'Av. Belgrano 2456', 'Bachiller', '2021-12-01', @Argentina;
-EXEC Estudiantes_Insert N'Sofía Martínez', 43123458, 'sofia.martinez@gmail.com', '1123456783', '2004-02-10', N'Calle Moreno 789', 'Bachiller', '2022-12-01', @Argentina;
-EXEC Estudiantes_Insert N'Juan Pérez', 39123459, 'juan.perez@gmail.com', '1123456784', '1999-11-30', N'Calle Alsina 456', 'Bachiller', '2017-12-01', @Argentina;
-EXEC Estudiantes_Insert N'Camila Rodríguez', 45123460, 'camila.rodriguez@gmail.com', '1123456785', '2005-06-05', N'Av. Santa Fe 3210', 'Bachiller', '2023-12-01', @Argentina;
-EXEC Estudiantes_Insert N'Diego López', 38123461, 'diego.lopez@gmail.com', '1123456786', '1998-03-18', N'Av. Corrientes 1890', 'Bachiller', '2016-12-01', @Argentina;
-EXEC Estudiantes_Insert N'Valentina Sánchez', 46123462, 'valentina.sanchez@gmail.com', '1123456787', '2006-09-12', N'Calle San Martín 555', 'Bachiller', '2024-12-01', @Argentina;
+EXEC Estudiantes_Insert N'LucÃ­a FernÃ¡ndez', 40123456, 'lucia.fernandez@gmail.com', '1123456781', '2001-04-15', N'Av. Rivadavia 1234', 'Bachiller', '2019-12-01', @Argentina;
+EXEC Estudiantes_Insert N'MartÃ­n GonzÃ¡lez', 42123457, 'martin.gonzalez@gmail.com', '1123456782', '2003-08-22', N'Av. Belgrano 2456', 'Bachiller', '2021-12-01', @Argentina;
+EXEC Estudiantes_Insert N'SofÃ­a MartÃ­nez', 43123458, 'sofia.martinez@gmail.com', '1123456783', '2004-02-10', N'Calle Moreno 789', 'Bachiller', '2022-12-01', @Argentina;
+EXEC Estudiantes_Insert N'Juan PÃ©rez', 39123459, 'juan.perez@gmail.com', '1123456784', '1999-11-30', N'Calle Alsina 456', 'Bachiller', '2017-12-01', @Argentina;
+EXEC Estudiantes_Insert N'Camila RodrÃ­guez', 45123460, 'camila.rodriguez@gmail.com', '1123456785', '2005-06-05', N'Av. Santa Fe 3210', 'Bachiller', '2023-12-01', @Argentina;
+EXEC Estudiantes_Insert N'Diego LÃ³pez', 38123461, 'diego.lopez@gmail.com', '1123456786', '1998-03-18', N'Av. Corrientes 1890', 'Bachiller', '2016-12-01', @Argentina;
+EXEC Estudiantes_Insert N'Valentina SÃ¡nchez', 46123462, 'valentina.sanchez@gmail.com', '1123456787', '2006-09-12', N'Calle San MartÃ­n 555', 'Bachiller', '2024-12-01', @Argentina;
 EXEC Estudiantes_Insert N'Facundo Romero', 41123463, 'facundo.romero@gmail.com', '1123456788', '2002-01-27', N'Av. Independencia 2222', 'Bachiller', '2020-12-01', @Argentina;
 EXEC Estudiantes_Insert N'Agustina Torres', 44123464, 'agustina.torres@gmail.com', '1123456789', '2004-12-03', N'Calle Lavalle 876', 'Bachiller', '2022-12-01', @Argentina;
 EXEC Estudiantes_Insert N'Bruno Castro', 37123465, 'bruno.castro@gmail.com', '1123456790', '1997-07-21', N'Av. Directorio 1450', 'Bachiller', '2015-12-01', @Argentina;
-EXEC Estudiantes_Insert N'Carolina Silva', 42123466, 'carolina.silva@gmail.com', '1123456791', '2003-05-19', N'Calle Pueyrredón 640', 'Bachiller', '2021-12-01', @Uruguay;
-EXEC Estudiantes_Insert N'Gonzalo Ramírez', 40123467, 'gonzalo.ramirez@gmail.com', '1123456792', '2001-10-08', N'Av. Caseros 930', 'Bachiller', '2019-12-01', @Bolivia;
-EXEC Estudiantes_Insert N'Mariana Acosta', 43123468, 'mariana.acosta@gmail.com', '1123456793', '2004-07-14', N'Calle Perú 112', 'Bachiller', '2022-12-01', @Chile;
+EXEC Estudiantes_Insert N'Carolina Silva', 42123466, 'carolina.silva@gmail.com', '1123456791', '2003-05-19', N'Calle PueyrredÃ³n 640', 'Bachiller', '2021-12-01', @Uruguay;
+EXEC Estudiantes_Insert N'Gonzalo RamÃ­rez', 40123467, 'gonzalo.ramirez@gmail.com', '1123456792', '2001-10-08', N'Av. Caseros 930', 'Bachiller', '2019-12-01', @Bolivia;
+EXEC Estudiantes_Insert N'Mariana Acosta', 43123468, 'mariana.acosta@gmail.com', '1123456793', '2004-07-14', N'Calle PerÃº 112', 'Bachiller', '2022-12-01', @Chile;
 EXEC Estudiantes_Insert N'Federico Molina', 39123469, 'federico.molina@gmail.com', '1123456794', '1999-02-25', N'Av. Juan B. Justo 1800', 'Bachiller', '2017-12-01', @Argentina;
 EXEC Estudiantes_Insert N'Natalia Herrera', 45123470, 'natalia.herrera@gmail.com', '1123456795', '2005-11-17', N'Calle Ecuador 345', 'Bachiller', '2023-12-01', @Paraguay;
 EXEC Estudiantes_Insert N'Pablo Navarro', 41123471, 'pablo.navarro@gmail.com', '1123456796', '2002-06-30', N'Av. Gaona 2710', 'Bachiller', '2020-12-01', @Argentina;
-EXEC Estudiantes_Insert N'Julieta Medina', 43123472, 'julieta.medina@gmail.com', '1123456797', '2004-01-05', N'Calle Tucumán 712', 'Bachiller', '2022-12-01', @Argentina;
-EXEC Estudiantes_Insert N'Tomás Vega', 46123473, 'tomas.vega@gmail.com', '1123456798', '2006-03-28', N'Av. Scalabrini Ortiz 1560', 'Bachiller', '2024-12-01', @Argentina;
-EXEC Estudiantes_Insert N'Florencia Ríos', 42123474, 'florencia.rios@gmail.com', '1123456799', '2003-09-09', N'Calle México 980', 'Bachiller', '2021-12-01', @Brasil;
+EXEC Estudiantes_Insert N'Julieta Medina', 43123472, 'julieta.medina@gmail.com', '1123456797', '2004-01-05', N'Calle TucumÃ¡n 712', 'Bachiller', '2022-12-01', @Argentina;
+EXEC Estudiantes_Insert N'TomÃ¡s Vega', 46123473, 'tomas.vega@gmail.com', '1123456798', '2006-03-28', N'Av. Scalabrini Ortiz 1560', 'Bachiller', '2024-12-01', @Argentina;
+EXEC Estudiantes_Insert N'Florencia RÃ­os', 42123474, 'florencia.rios@gmail.com', '1123456799', '2003-09-09', N'Calle MÃ©xico 980', 'Bachiller', '2021-12-01', @Brasil;
 EXEC Estudiantes_Insert N'Ignacio Duarte', 38123475, 'ignacio.duarte@gmail.com', '1123456800', '1998-12-12', N'Av. La Plata 450', 'Bachiller', '2016-12-01', @Argentina;
 GO
 
@@ -1539,7 +1570,7 @@ DECLARE @ID_Titulo INT = (SELECT ID_Inf_Aca FROM Inf_Academica WHERE Inf_Aca_Des
 DECLARE @ID_Constancia INT = (SELECT ID_Inf_Aca FROM Inf_Academica WHERE Inf_Aca_Descripcion = N'Constancia de alumno regular');
 
 IF @ID_Titulo IS NULL OR @ID_Constancia IS NULL
-    THROW 50003, 'No se pudieron obtener las opciones de información académica.', 1;
+    THROW 50003, 'No se pudieron obtener las opciones de informaciÃ³n acadÃ©mica.', 1;
 
 DECLARE @ID_Est INT;
 
@@ -1569,52 +1600,52 @@ GO
    INSCRIPCIONES
    ============================================================ */
 
-DECLARE @ID_Hab_Form INT = (SELECT ID_Hab_Form FROM Habilitacion_Formulario WHERE Hab_Form_Año = 2026);
+DECLARE @ID_Hab_Form INT = (SELECT ID_Hab_Form FROM Habilitacion_Formulario WHERE Hab_Form_AÃ±o = 2026);
 DECLARE @ID_Car INT;
 DECLARE @Mensaje NVARCHAR(255);
 DECLARE @ID_Est INT;
 
--- Lucía -> Economía
+-- LucÃ­a -> EconomÃ­a
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 40123456;
-SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE ECONOMIA' AND Turno = N'MAÑANA';
+SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE ECONOMIA' AND Turno = N'MAÃ‘ANA';
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 
--- Martín -> Electromecánica
+-- MartÃ­n -> ElectromecÃ¡nica
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 42123457;
 SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE ELECTROMECANICA' AND Turno = N'VESPERTINO';
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 
--- Sofía -> Electrónica
+-- SofÃ­a -> ElectrÃ³nica
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 43123458;
 SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE ELECTRONICA' AND Turno = N'VESPERTINO';
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 
--- Juan -> Física
+-- Juan -> FÃ­sica
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 39123459;
 SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE FISICA' AND Turno = N'TARDE';
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 
--- Camila -> Matemática mañana
+-- Camila -> MatemÃ¡tica maÃ±ana
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 45123460;
-SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE MATEMATICA' AND Turno = N'MAÑANA';
+SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE MATEMATICA' AND Turno = N'MAÃ‘ANA';
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 
--- Diego -> Matemática vespertino
+-- Diego -> MatemÃ¡tica vespertino
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 38123461;
 SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE MATEMATICA' AND Turno = N'VESPERTINO';
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 
--- Valentina -> Análisis de Sistemas
+-- Valentina -> AnÃ¡lisis de Sistemas
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 46123462;
 SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'TECNICATURA SUPERIOR EN ANALISIS DE SISTEMAS' AND Turno = N'VESPERTINO';
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 
--- Facundo -> Bibliotecología
+-- Facundo -> BibliotecologÃ­a
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 41123463;
 SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'TECNICATURA SUPERIOR EN BIBLIOTECOLOGIA' AND Turno = N'VESPERTINO';
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 
--- Agustina -> Bibliotecología de Instituciones Educativas
+-- Agustina -> BibliotecologÃ­a de Instituciones Educativas
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 44123464;
 SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'TECNICATURA SUPERIOR EN BIBLIOTECOLOGIA DE INSTITUCIONES EDUCATIVAS' AND Turno = N'VESPERTINO';
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
@@ -1626,7 +1657,7 @@ EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 
 -- Los siguientes diez estudiantes tienen otras carreras para distribuir los datos.
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 42123466;
-SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE ECONOMIA' AND Turno = N'MAÑANA';
+SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE ECONOMIA' AND Turno = N'MAÃ‘ANA';
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 40123467;
@@ -1654,7 +1685,7 @@ SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'TECNICATURA SUPERIOR EN 
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 46123473;
-SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE ECONOMIA' AND Turno = N'MAÑANA';
+SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE ECONOMIA' AND Turno = N'MAÃ‘ANA';
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 42123474;
@@ -1662,7 +1693,7 @@ SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'TECNICATURA SUPERIOR EN 
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 
 SELECT @ID_Est = ID_Est FROM Estudiantes WHERE Est_DNI = 38123475;
-SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE MATEMATICA' AND Turno = N'MAÑANA';
+SELECT @ID_Car = ID_Car FROM Carreras WHERE Car_Nom = N'PROFESORADO DE MATEMATICA' AND Turno = N'MAÃ‘ANA';
 EXEC Agregar_Inscripcion @ID_Est, @ID_Car, @ID_Hab_Form, @Mensaje OUTPUT;
 GO
 
@@ -1703,6 +1734,6 @@ INNER JOIN Carreras c ON c.ID_Car = i.ID_Car
 ORDER BY e.ID_Est;
 GO
 
--- Resultado que consumirá el endpoint de exportación.
+-- Resultado que consumirÃ¡ el endpoint de exportaciÃ³n.
 EXEC SP_ExportacionDelExcel;
 GO

@@ -4,19 +4,15 @@ using Administradores.Models.Administradores.DTOs;
 
 namespace Administradores.BR.Validadores
 {
-    /// <summary>
     /// Implementa las validaciones de los datos de los administradores,
     /// incluyendo campos obligatorios, formato del DNI y longitudes máximas.
     /// Las reglas se componen en una <see cref="CadenaDeReglas{T}"/> que se
     /// evalúa en orden y devuelve el primer error encontrado.
-    /// </summary>
     public class AdministradorValidador : IAdministradorValidator
     {
-        /// <summary>
         /// Datos comunes de un administrador, independientes de si se crea o se edita.
         /// Los textos se guardan ya sin espacios en los extremos, salvo la contraseña,
         /// para que las reglas no tengan que normalizarlos una por una.
-        /// </summary>
         private sealed record DatosAdministrador(
             string? Nombre,
             string? Dni,
@@ -24,10 +20,8 @@ namespace Administradores.BR.Validadores
             string? Usuario,
             string? Contrasena)
         {
-            /// <summary>
             /// Crea los datos quitando los espacios de los extremos de cada texto.
             /// La contraseña se conserva tal como fue ingresada.
-            /// </summary>
             public static DatosAdministrador Normalizar(
                 string? nombre,
                 string? dni,
@@ -54,11 +48,9 @@ namespace Administradores.BR.Validadores
             a => a.Row_Version,
             "La versión del registro es obligatoria. Recargá la página para obtener los datos actuales.");
 
-        /// <summary>
         /// Inicializa el validador con el conjunto de reglas de un administrador.
         /// El orden de las reglas determina qué error se informa primero:
         /// primero los campos obligatorios, luego el formato del DNI y por último las longitudes.
-        /// </summary>
         public AdministradorValidador()
         {
             _reglas = new CadenaDeReglas<DatosAdministrador>(

@@ -6,9 +6,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace AdministradoresTest.API
 {
-    /// <summary>
     /// Pruebas unitarias del patrón Strategy que traduce errores de negocio a respuestas HTTP.
-    /// </summary>
     [TestClass]
     public class RespuestaErrorResolvedorTest
     {

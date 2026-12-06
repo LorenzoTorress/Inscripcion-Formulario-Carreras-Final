@@ -2,7 +2,7 @@ using Administradores.Models.Results;
 
 namespace Administradores.API.Http.ClasesEstrategias
 {
-    /// <summary>Errores de validación: HTTP 400.</summary>
+    /// Errores de validación: HTTP 400.
     public sealed class RespuestaErrorValidacion : IRespuestaErrorStrategy
     {
         // Qué tipo de error maneja esta estrategia

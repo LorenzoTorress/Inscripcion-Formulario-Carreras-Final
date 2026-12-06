@@ -2,29 +2,18 @@ using Administradores.Models.Formularios.Models;
 
 namespace Administradores.BR.Validadores.Reglas
 {
-    /// <summary>
     /// Datos necesarios para evaluar las reglas de alta de un formulario.
-    /// </summary>
-    /// <param name="Anio">Año del formulario que se desea crear.</param>
-    /// <param name="Existentes">Formularios que ya existen en el sistema.</param>
     public sealed record AltaFormulario(
         int Anio,
         IReadOnlyCollection<HabilitacionFormulario> Existentes);
 
-    /// <summary>
     /// Datos necesarios para evaluar las reglas de edición de un formulario.
-    /// </summary>
-    /// <param name="Id">Identificador del formulario que se edita.</param>
-    /// <param name="Estado">Estado solicitado, ya normalizado en mayúsculas.</param>
-    /// <param name="Existentes">Formularios que ya existen en el sistema.</param>
     public sealed record EdicionFormulario(
         int Id,
         string Estado,
         IReadOnlyCollection<HabilitacionFormulario> Existentes);
 
-    /// <summary>
     /// Regla que exige que no exista otro formulario para el mismo año.
-    /// </summary>
     public sealed class AnioUnicoRegla : IRegla<AltaFormulario>
     {
         /// <inheritdoc />
@@ -39,12 +28,10 @@ namespace Administradores.BR.Validadores.Reglas
         }
     }
 
-    /// <summary>
     /// Regla que limita la cantidad máxima de formularios registrados.
-    /// </summary>
     public sealed class LimiteDeFormulariosRegla : IRegla<AltaFormulario>
     {
-        /// <summary>Cantidad máxima de formularios permitida.</summary>
+        /// Cantidad máxima de formularios permitida.
         public const int Maximo = 2;
 
         /// <inheritdoc />
@@ -59,9 +46,7 @@ namespace Administradores.BR.Validadores.Reglas
         }
     }
 
-    /// <summary>
     /// Regla que exige que, al habilitar un formulario, no haya otro ya habilitado.
-    /// </summary>
     public sealed class OtroFormularioHabilitadoRegla : IRegla<EdicionFormulario>
     {
         private const string Habilitado = "HABILITADO";

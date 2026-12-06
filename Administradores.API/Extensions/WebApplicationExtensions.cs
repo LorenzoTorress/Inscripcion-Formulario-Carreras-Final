@@ -2,15 +2,11 @@ using Microsoft.AspNetCore.Diagnostics;
 
 namespace Administradores.API.Extensions
 {
-    /// <summary>
     /// Extensiones para configurar el pipeline HTTP de la aplicación.
-    /// </summary>
     public static class WebApplicationExtensions
     {
-        /// <summary>
         /// Convierte las excepciones no controladas en respuestas Problem Details:
         /// 400 si el cuerpo de la solicitud no pudo deserializarse y 500 en cualquier otro caso.
-        /// </summary>
         public static WebApplication UseGlobalExceptionHandling(this WebApplication app)
         {
             app.UseExceptionHandler(exceptionHandlerApp =>
@@ -43,9 +39,7 @@ namespace Administradores.API.Extensions
             return app;
         }
 
-        /// <summary>
         /// Expone el documento OpenAPI y la interfaz de Swagger UI.
-        /// </summary>
         public static WebApplication UseApiDocumentation(this WebApplication app)
         {
             app.MapOpenApi();

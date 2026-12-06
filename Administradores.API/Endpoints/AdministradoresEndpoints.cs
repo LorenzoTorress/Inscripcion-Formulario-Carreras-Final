@@ -5,14 +5,10 @@ using Administradores.Models.Administradores.Models;
 
 namespace Administradores.API.Endpoints
 {
-    /// <summary>
     /// Define los endpoints del módulo de administradores.
-    /// </summary>
     public static class AdministradoresEndpoints
     {
-        /// <summary>
         /// Registra los endpoints de administradores bajo la ruta <c>/api/admin</c>.
-        /// </summary>
         public static IEndpointRouteBuilder MapAdministradoresEndpoints(this IEndpointRouteBuilder app)
         {
             var group = app.MapGroup("/api/admin").WithTags("Administradores");

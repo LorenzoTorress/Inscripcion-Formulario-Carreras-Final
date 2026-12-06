@@ -19,37 +19,52 @@ function mostrarMensaje(texto, tipo) {
 const parametros = new URLSearchParams(window.location.search);
 const id = parametros.get("id");
 
-// Recuperar el formulario guardado en sessionStorage.
-const formularioGuardado = sessionStorage.getItem("formularioEditar");
-
 let formularioOriginal = null;
 
-if (!id || !formularioGuardado) {
+if (!id || !/^[1-9]\d*$/.test(id)) {
     mostrarMensaje(
-        "No se encontraron los datos del formulario. Volvé al listado y seleccioná uno para editar.",
+        "El ID del formulario no es válido.",
         "danger"
     );
 } else {
+    cargarFormulario();
+}
+
+async function cargarFormulario() {
     try {
-        formularioOriginal = JSON.parse(formularioGuardado);
+        const response = await api.get(
+            `/api/formularios/${encodeURIComponent(id)}`
+        );
+        formularioOriginal = response.data;
 
-        if (String(formularioOriginal.iD_Hab_Form) !== id) {
+        if (String(formularioOriginal?.iD_Hab_Form) !== id) {
             formularioOriginal = null;
-
             mostrarMensaje(
-                "El formulario seleccionado no coincide con el ID de la URL.",
+                "El formulario seleccionado no coincide con el ID solicitado.",
                 "danger"
             );
-        } else {
-            cargarDatosFormulario(formularioOriginal);
+            return;
         }
+
+        if (
+            typeof formularioOriginal.row_Version !== "string" ||
+            formularioOriginal.row_Version.length === 0
+        ) {
+            formularioOriginal = null;
+            mostrarMensaje(
+                "No se recibió la versión actual del formulario. Volvé al listado e intentá nuevamente.",
+                "danger"
+            );
+            return;
+        }
+
+        cargarDatosFormulario(formularioOriginal);
     } catch (error) {
-        console.error("Error al recuperar el formulario:", error);
-
+        console.error("Error al cargar el formulario:", error);
         formularioOriginal = null;
-
         mostrarMensaje(
-            "No se pudieron recuperar los datos del formulario.",
+            error.response?.data?.detail ??
+                "No se pudieron cargar los datos actuales del formulario.",
             "danger"
         );
     }
@@ -111,7 +126,8 @@ formularioEditar.addEventListener("submit", async (event) => {
     const datosFormulario = {
         hab_Form_Fecha_Inicio: fechaInicio.value,
         hab_Form_Fecha_Cierre: fechaCierre.value,
-        hab_Form_Estado: estado.value
+        hab_Form_Estado: estado.value,
+        row_Version: formularioOriginal.row_Version
     };
 
     try {
@@ -127,8 +143,6 @@ formularioEditar.addEventListener("submit", async (event) => {
             "Formulario actualizado correctamente.",
             "success"
         );
-
-        sessionStorage.removeItem("formularioEditar");
 
         window.setTimeout(() => {
             window.location.href = "./index.html";

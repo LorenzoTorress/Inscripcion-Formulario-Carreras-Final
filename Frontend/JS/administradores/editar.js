@@ -9,13 +9,18 @@ const id = parametros.get("id");
 
 let adminOriginal;
 
+function bloquearFormulario(bloquear) {
+    formulario.querySelectorAll("input, select, button").forEach(
+        elemento => elemento.disabled = bloquear
+    );
+}
+
 // Verificar que exista un ID válido
 if (!id || !/^[1-9]\d*$/.test(id)) {
     mostrarError("El ID del administrador no es válido.");
-    formulario.querySelectorAll("input, select, button").forEach(
-        elemento => elemento.disabled = true
-    );
+    bloquearFormulario(true);
 } else {
+    bloquearFormulario(true);
     cargarAdministrador();
 }
 
@@ -29,29 +34,25 @@ function mostrarExito(texto) {
     mensaje.textContent = texto;
 }
 
-function cargarAdministrador() {
+async function cargarAdministrador() {
     try {
-        const datosGuardados = sessionStorage.getItem("adminEditar");
+        const response = await api.get(`/api/admin/${encodeURIComponent(id)}`);
+        adminOriginal = response.data;
 
-        if (!datosGuardados) {
+        // Comprobar que el objeto corresponda al ID de la URL
+        if (String(adminOriginal?.iD_Admin) !== id) {
             mostrarError(
-                "No se encontraron los datos del administrador. Volvé al listado y seleccioná Editar nuevamente."
-            );
-            formulario.querySelectorAll("input, select, button").forEach(
-                elemento => elemento.disabled = true
+                "Los datos seleccionados no corresponden al administrador solicitado."
             );
             return;
         }
 
-        adminOriginal = JSON.parse(datosGuardados);
-
-        // Comprobar que el objeto corresponda al ID de la URL
-        if (String(adminOriginal.iD_Admin) !== id) {
+        if (
+            typeof adminOriginal.row_Version !== "string" ||
+            adminOriginal.row_Version.length === 0
+        ) {
             mostrarError(
-                "Los datos seleccionados no corresponden al administrador solicitado."
-            );
-            formulario.querySelectorAll("input, select, button").forEach(
-                elemento => elemento.disabled = true
+                "No se recibió la versión actual del administrador. Volvé al listado e intentá nuevamente."
             );
             return;
         }
@@ -80,9 +81,13 @@ function cargarAdministrador() {
             );
         }
 
+        bloquearFormulario(false);
     } catch (error) {
         console.error("Error al cargar el administrador:", error);
-        mostrarError("No se pudieron recuperar los datos del administrador.");
+        mostrarError(
+            error.response?.data?.detail ??
+                "No se pudieron recuperar los datos actuales del administrador."
+        );
     }
 }
 
@@ -103,7 +108,9 @@ formulario.addEventListener("submit", async function (e) {
             document.getElementById("nombreUsuario").value.trim(),
 
         Admin_Contra:
-            document.getElementById("contrasena").value
+            document.getElementById("contrasena").value,
+
+        Row_Version: adminOriginal?.row_Version
     };
 
     mensaje.className = "alert alert-info text-start";

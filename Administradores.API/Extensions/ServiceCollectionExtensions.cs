@@ -9,14 +9,10 @@ using Administradores.DA.Repositories;
 
 namespace Administradores.API.Extensions
 {
-    /// <summary>
     /// Extensiones para registrar los servicios de la aplicación en el contenedor de dependencias.
-    /// </summary>
     public static class ServiceCollectionExtensions
     {
-        /// <summary>
         /// Registra repositorios, validadores y servicios de negocio.
-        /// </summary>
         public static IServiceCollection AddAdministradoresServices(this IServiceCollection services, string connectionString)
         {
             services.AddSingleton<IAdministradorRepository>(_ => new AdministradorRepository(connectionString));
@@ -31,11 +27,9 @@ namespace Administradores.API.Extensions
             return services;
         }
 
-        /// <summary>
         /// Registra las estrategias de manejo de errores (patrón Strategy) y su resolvedor.
         /// Cada estrategia se registra como <see cref="IRespuestaErrorStrategy"/> para que el
         /// resolvedor las reciba todas juntas.
-        /// </summary>
         public static IServiceCollection AddRespuestasDeError(this IServiceCollection services)
         {
             services.AddSingleton<IRespuestaErrorStrategy, RespuestaErrorValidacion>();
@@ -48,9 +42,7 @@ namespace Administradores.API.Extensions
             return services;
         }
 
-        /// <summary>
         /// Configura la política de CORS que permite el acceso desde el frontend.
-        /// </summary>
         public static IServiceCollection AddFrontendCors(this IServiceCollection services)
         {
             services.AddCors(options =>

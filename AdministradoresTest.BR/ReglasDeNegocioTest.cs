@@ -3,10 +3,8 @@ using Administradores.Models.Formularios.Models;
 
 namespace AdministradoresTest.BR
 {
-    /// <summary>
     /// Pruebas unitarias de las reglas de negocio de administradores y formularios
     /// que se aplican desde los servicios.
-    /// </summary>
     [TestClass]
     public class ReglasDeNegocioTest
     {

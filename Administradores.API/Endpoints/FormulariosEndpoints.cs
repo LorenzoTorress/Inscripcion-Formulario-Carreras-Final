@@ -5,14 +5,10 @@ using Administradores.Models.Formularios.Models;
 
 namespace Administradores.API.Endpoints
 {
-    /// <summary>
     /// Define los endpoints del módulo de habilitación de formularios.
-    /// </summary>
     public static class FormulariosEndpoints
     {
-        /// <summary>
         /// Registra los endpoints de formularios bajo la ruta <c>/api</c>.
-        /// </summary>
         public static IEndpointRouteBuilder MapFormulariosEndpoints(this IEndpointRouteBuilder app)
         {
             var group = app.MapGroup("/api").WithTags("Formularios");

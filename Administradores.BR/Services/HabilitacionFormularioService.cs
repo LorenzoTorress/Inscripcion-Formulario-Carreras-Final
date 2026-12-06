@@ -12,19 +12,13 @@ using Administradores.Models.Results;
 
 namespace Administradores.BR.Services
 {
-    /// <summary>
     /// Implementa la lógica de negocio para gestionar los formularios,
     /// validar sus datos y consultar su disponibilidad.
-    /// </summary>
     public class HabilitacionFormularioService : IHabilitacionFormularioService
     {
-        /// <summary>
         /// Repositorio encargado de gestionas los formularios.
-        /// </summary>
         private readonly IHabilitacionFormularioRepository _repository;
-        /// <summary>
         /// Validador encargado de comprobar los datos de los formularios.
-        /// </summary>
         private readonly IHabilitacionFormularioValidator _validador;
 
         // Cadenas de responsabilidad que dependen de los formularios ya registrados.
@@ -35,16 +29,8 @@ namespace Administradores.BR.Services
         private static readonly CadenaDeReglas<EdicionFormulario> _reglasEdicion = new(
             new OtroFormularioHabilitadoRegla());
 
-        /// <summary>
         /// Inicializa una nueva instancia de
         /// <see cref="HabilitacionFormularioService"/>.
-        /// </summary>
-        /// <param name="repository">
-        /// Repositorio encargado de gestionar los formularios.
-        /// </param>
-        /// <param name="validador">
-        /// Validador encargado de comprobar los datos de los formularios.
-        /// </param>
         public HabilitacionFormularioService(IHabilitacionFormularioRepository repository, IHabilitacionFormularioValidator validador)
         {
             _repository = repository;

@@ -12,24 +12,15 @@ using Microsoft.Data.SqlClient;
 
 namespace Administradores.DA.Repositories
 {
-    /// <summary>
     /// Implementa las operaciones de acceso a datos de los administradores
     /// y la consulta de estudiantes para exportación mediante procedimientos almacenados.
-    /// </summary>
     public class AdministradorRepository : IAdministradorRepository
     {
-        /// <summary>
         /// Cadena de conexion utilizada para establecer conexion con la base de datos.
-        /// </summary>
         private readonly string _connectionString;
 
-        /// <summary>
         /// Inicializa una nueva instancia de <see cref="AdministradorRepository"/>
         /// con la cadena de conexión a la base de datos.
-        /// </summary>
-        /// <param name="connectionString">
-        /// Cadena de conexión utilizada para establecer conexiones con la base de datos.
-        /// </param>
         public AdministradorRepository(string connectionString)
         {
             _connectionString = connectionString;
@@ -104,18 +95,16 @@ namespace Administradores.DA.Repositories
                 parameters.Add("@Nuevo_Admin_Contra", admin.Admin_Contra);
                 parameters.Add("@Row_Version", admin.Row_Version);
 
-                // El procedimiento solo modifica la fila si la versión coincide
-                // con la que el usuario consultó; devuelve la cantidad de filas afectadas.
-                var filasAfectadas = await connection.QuerySingleAsync<int>(
-                    "SP_Administrador_Editar_Concurrente",
+                // El procedimiento valida la versión y lanza el error 50100 si quedó obsoleta.
+                await connection.ExecuteAsync(
+                    "Admin_Update",
                     parameters,
                     commandType: CommandType.StoredProcedure);
-
-                if (filasAfectadas == 0)
-                {
-                    throw new ConcurrenciaException(
-                        "El administrador fue modificado o eliminado por otro usuario.");
-                }
+            }
+            catch (SqlException ex) when (ex.Number == 50100)
+            {
+                throw new ConcurrenciaException(
+                    "El administrador fue modificado o eliminado por otro usuario.");
             }
             catch (SqlException ex)
             {

@@ -2,9 +2,7 @@ using Administradores.BR.Validadores.Reglas;
 
 namespace AdministradoresTest.BR
 {
-    /// <summary>
     /// Pruebas unitarias de las reglas de validación reutilizables y de la cadena de reglas.
-    /// </summary>
     [TestClass]
     public class ReglasTest
     {

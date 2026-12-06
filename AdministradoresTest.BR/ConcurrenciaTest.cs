@@ -12,10 +12,8 @@ using Moq;
 
 namespace AdministradoresTest.BR
 {
-    /// <summary>
     /// Pruebas unitarias de la concurrencia optimista: consulta de datos actuales por ID,
     /// envío de la versión al editar y detección de modificaciones hechas por otro usuario.
-    /// </summary>
     [TestClass]
     public class ConcurrenciaTest
     {

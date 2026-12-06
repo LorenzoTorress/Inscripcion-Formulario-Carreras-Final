@@ -5,10 +5,8 @@ using Moq;
 
 namespace AdministradoresTest.BR
 {
-    /// <summary>
     /// Pruebas unitarias de la cadena de responsabilidad asíncrona y de las reglas
     /// de administradores que consultan el repositorio.
-    /// </summary>
     [TestClass]
     public class CadenaDeReglasAsyncTest
     {

@@ -12,19 +12,13 @@ using Administradores.Models.Results;
 
 namespace Administradores.BR.Services
 {
-    /// <summary>
     /// Implementa la lógica de negocio para gestionar administradores,
     /// autenticar usuarios y obtener datos de estudiantes para su exportación.
-    /// </summary>
     public class AdministradorService : IAdministradorService
     {
-        /// <summary>
         /// Encargado de comprobar los datos de los administradores.
-        /// </summary>
         private readonly IAdministradorValidator _validador;
-        /// <summary>
         /// Repositorio encargado de acceder y gestionar los datos de los administradores.
-        /// </summary>
         private readonly IAdministradorRepository _adminRepository;
 
         // Restricciones al dar de alta: ningún administrador nuevo puede usar los valores reservados.
@@ -44,15 +38,7 @@ namespace Administradores.BR.Services
         private readonly CadenaDeReglasAsync<EdicionAdministrador> _reglasEdicion;
         private readonly CadenaDeReglasAsync<EliminacionAdministrador> _reglasEliminacion;
 
-        /// <summary>
         /// Inicializa una nueva instancia de <see cref="AdministradorService"/>.
-        /// </summary>
-        /// <param name="validador">
-        /// Validador encargado de comprobar los datos de los administradores.
-        /// </param>
-        /// <param name="administradorRepository">
-        /// Repositorio encargado de acceder y gestionar los datos de los administradores.
-        /// </param>
         public AdministradorService(IAdministradorValidator validador, IAdministradorRepository administradorRepository)
         {
             _validador = validador;

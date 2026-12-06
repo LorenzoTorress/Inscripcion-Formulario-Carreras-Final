@@ -8,7 +8,6 @@ namespace Administradores.API.Http
     {
         private readonly IReadOnlyDictionary<ErrorType, IRespuestaErrorStrategy> _estrategias;
 
-        /// <param name="estrategias">Estrategias registradas en el contenedor de dependencias.</param>
         public RespuestaErrorResolvedor(IEnumerable<IRespuestaErrorStrategy> estrategias)
         {
             _estrategias = estrategias.ToDictionary(e => e.Tipo);
